@@ -66,7 +66,7 @@ function frontierLens(svg, draw, initialQuery) {
     if(priors)params.set('opus','priors');
   }
   const cost = r => priors && r.priors_effective ? r.priors_effective : r.effective;
-  const cents = n => n>=1?'USD '+n.toFixed(2):(100*n).toFixed(n<.1?2:1).replace(/\.?0+$/,'')+'¢';
+  const cents = n => !(n>0)?'unpriced':n>=1?'USD '+n.toFixed(2):n<.0001?'<0.01¢':Number((100*n).toFixed(2))+'¢';
   const family = r => r.family+'#'+r.route;
   const name = r => (r.full_name||r.name).replace(/^Claude /,'').replace(/^Gemini 4 /,'Gemini ');
   const chars = {codex:'Codex',claudeAgent:'Claude',antigravity:'Google', 'muse-code':'Muse','opencode-go':'Go'};
@@ -80,22 +80,80 @@ function frontierLens(svg, draw, initialQuery) {
     if(f.includes('6-2-astra'))return 'var(--slate)';
     if(f.includes('sol'))return 'var(--violet)';
     if(f.includes('neon'))return 'var(--blue)';
-    if(f.includes('astra'))return 'var(--teal)';
+    if(f.includes('astra'))return 'var(--ocean)';
     return faint;
   };
   const ns='http://www.w3.org/2000/svg';
+  // Reuse the same qualitative inks in Original, including for archived snapshots.
+  const palette=['--ocean','--peach','--blue','--gold','--orchid','--cyan','--violet','--slate'];
+  const seriesColor=(k,i)=>color({family:k.split('#')[0]})===faint?
+    'var('+palette[i%palette.length]+')':color({family:k.split('#')[0]});
   const el=(tag,attrs,txt,parent=svg)=>{
     const e=document.createElementNS(ns,tag);
     for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
     if(txt!=null)e.textContent=txt;
     parent.append(e);return e;
   };
+  // A selection owns every effort annotation. Overview labels are restored on clear.
+  // Give the layout solver one mandatory anchor per point, never a choice of endpoints.
+  function annotate(series,points,segments,W,H,bounds,activate){
+    const picked=points.filter(p=>p.series===series);
+    if(!picked.length)return null;
+    const items=picked.map(p=>({kind:'quote',series,anchors:[{...p,
+      labelName:p.d.effort+' · '+cents(p.d.c)}]}));
+    const solve=()=>layoutLabels(items,W,H,points,segments,bounds);
+    let result=solve();
+    const hasConflict=()=>!result.placed.every(Boolean)||result.metrics.labelOverlaps||
+      result.metrics.leaderLabelCrossings||result.metrics.leaderCrossings;
+    if(hasConflict() || (W<420 && result.metrics.maxLeaderLen>80)){
+      // Where dots are dense, a two-line tag can sit closer than a wide label.
+      for(const item of items){
+        item.expanded=true;
+        const p=item.anchors[0];
+        item.anchors.push({...p,labelName:p.d.effort,labelDetail:cents(p.d.c)});
+      }
+      result=solve();
+      if(hasConflict()){
+        // Keep all selected markers clear even in exceptionally dense background clouds.
+        result=layoutLabels(items,W,H,picked,segments,bounds);
+      }
+    }
+    const tint=seriesColor(series,0);
+    key.replaceChildren();
+    const heading=document.createElement('strong');
+    heading.textContent=name(picked[0].d);
+    key.append(heading);
+    if(picked.some(p=>p.d.inspectionOnly)){
+      const note=document.createElement('span');
+      note.textContent='Above High · reference only';
+      key.append(note);
+    }
+    const reset=btn(key,'Clear ×',null,()=>activate(null));
+    reset.setAttribute('aria-label','Clear model selection');
+    for(const placement of result.placed){
+      if(!placement)continue;
+      const {pt,r,leader}=placement;
+      const g=el('g',{class:'quote-label','data-series':series,'data-id':pt.id,
+        'data-effort':pt.d.effort,'data-cost':pt.d.c});
+      const dx=leader.x2-pt.x,dy=leader.y2-pt.y,at=6/Math.max(6,Math.hypot(dx,dy));
+      el('path',{d:'M'+(pt.x+at*dx)+' '+(pt.y+at*dy)+'L'+leader.x2+' '+leader.y2,
+        stroke:tint,'stroke-width':1.25,fill:'none'},null,g);
+      el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,rx:4,fill:paper,stroke:tint,'stroke-opacity':.45},null,g);
+      el('text',{x:r.x+r.w/2,y:r.y+(pt.labelDetail?14:15),'font-size':11.5,
+        'font-weight':600,fill:ink,'text-anchor':'middle'},pt.labelName,g);
+      if(pt.labelDetail)el('text',{x:r.x+r.w/2,y:r.y+28,'font-size':11.5,
+        'font-weight':600,fill:tint,'text-anchor':'middle'},pt.labelDetail,g);
+      g.onclick=()=>activate(pt.d);
+    }
+    return result;
+  }
   function paint({all,frontier,order,active,focus,context,archive,personal,unknown}){
+    svg.onkeydown=event=>{if(active && event.key==='Escape'){chosen=null;focus(null)}};
     nav.replaceChildren();key.replaceChildren();rail.replaceChildren();info.replaceChildren();
     const views=document.createElement('div'); nav.append(views);
     views.setAttribute('role','group');views.setAttribute('aria-label','Chart design');
     for(const [v,label] of Object.entries(modes)){
-      const b=btn(views,label,v===mode,()=>{mode=v;chosen=null;draw()});
+      const b=btn(views,label,v===mode,()=>{if(mode!==v){mode=v;chosen=null;focus(null)}});
       b.dataset.view=v;
     }
     const compare=all.some(r=>r.priors_effective);
@@ -119,7 +177,8 @@ function frontierLens(svg, draw, initialQuery) {
     }
     svg.replaceChildren();
     const visible=all.filter(r=>r.c>0 && Number.isFinite(r.c) && Number.isFinite(r.score));
-    const line=frontier(visible), winners=new Set(line), groups=new Map();
+    const eligible=visible.filter(r=>!r.inspectionOnly);
+    const line=frontier(eligible), winners=new Set(line), groups=new Map();
     for(const r of visible){
       if(!groups.has(family(r)))groups.set(family(r),[]);
       groups.get(family(r)).push(r);
@@ -183,32 +242,39 @@ function frontierLens(svg, draw, initialQuery) {
     }
     for(const [k,g] of groups){
       if(k!==selected && ((cloud||mode==='steps')||!important.has(k)))continue;
-      const points=g.filter(show).map(d=>({x:x(d.c),y:y(d.score)}));
+      const points=g.filter(show).map(d=>({x:x(d.c),y:y(d.score),extra:d.inspectionOnly}));
       if(points.length<2)continue;
       const stroke=color(g[0]);
       for(let i=1;i<points.length;i++)makeSeg(k,points[i-1],points[i]);
-      const c=segment('M'+points.map(p=>p.x+' '+p.y).join('L'),stroke,k===selected?3:2.1,selected&&k!==selected?.17:.65);
-      c.dataset.series=k;c.classList.add('effort-line');c.onclick=()=>focus(k);
+      const chunks=[points.filter(p=>!p.extra)];
+      if(points.some(p=>p.extra))chunks.push(points.slice(Math.max(0,points.findIndex(p=>p.extra)-1)));
+      chunks.forEach((chunk,i)=>{
+        if(chunk.length<2)return;
+        const c=segment('M'+chunk.map(p=>p.x+' '+p.y).join('L'),stroke,k===selected?3:2.1,selected&&k!==selected?.17:.65);
+        if(i)c.setAttribute('stroke-dasharray','2 4');
+        c.dataset.series=k;c.classList.add('effort-line');c.onclick=()=>focus(k);
+      });
     }
     // Keep the decision boundary global even when the reader selects a single family.
     const inspect=r=>{
       const current=family(r);
-      const cheaper=visible.filter(t=>t.score>=r.score&&t.c<r.c).sort((a,b)=>a.c-b.c)[0];
+      const cheaper=eligible.filter(t=>t.score>=r.score&&t.c<r.c).sort((a,b)=>a.c-b.c)[0];
       const fee=r.plan_fee_monthly_usd, count=fee?Math.round(fee/r.c):0;
       info.replaceChildren();
       const header=document.createElement('strong');
       header.textContent=(r.full_name||r.name)+' · '+r.effort+' · '+chars[r.route]+'   '+cents(r.c)+'   /   AA '+r.score.toFixed(2);
       info.append(header);
       const detail=document.createElement('div');
-      detail.textContent=(winners.has(r)?'On the frontier. ':cheaper?name(cheaper)+' '+cheaper.effort+' reaches AA '+cheaper.score.toFixed(2)+' for '+cents(cheaper.c)+'. ':'Dominated at this price. ')+(count?'≈ '+count.toLocaleString('en-US')+' tasks/month if used alone. ':'')+(r.priors_effective?
+      detail.textContent=(r.inspectionOnly?'Above the High limit. Shown for comparison only. ':winners.has(r)?'On the frontier. ':cheaper?name(cheaper)+' '+cheaper.effort+' reaches AA '+cheaper.score.toFixed(2)+' for '+cents(cheaper.c)+'. ':'Dominated at this price. ')+(count?'≈ '+count.toLocaleString('en-US')+' tasks/month if used alone. ':'')+(r.priors_effective?
         'Opus estimates at full use · meter '+cents(r.effective)+' / Priors '+cents(r.priors_effective)+'.':'');
       info.append(detail);
       if(selected===current){
         const strip=document.createElement('div');strip.className='effort-choices';info.append(strip);
         for(const p of groups.get(current)){
-          const label=(winners.has(p)?'● ':'○ ')+p.effort+' '+cents(p.c);
-          const choice=btn(strip,label,r===p,()=>{chosen=p.id;inspect(p)});
-          choice.setAttribute('aria-label',label+(winners.has(p)?', frontier':', dominated'));
+          const label=(p.inspectionOnly?'◌ ':winners.has(p)?'● ':'○ ')+p.effort+' '+cents(p.c);
+          const choice=btn(strip,p.effort,r===p,()=>{chosen=p.id;inspect(p)});
+          choice.title=label;
+          choice.setAttribute('aria-label',label+(p.inspectionOnly?', reference only':winners.has(p)?', frontier':', dominated'));
         }
       }
     };
@@ -228,13 +294,13 @@ function frontierLens(svg, draw, initialQuery) {
       action(g,r);
       const muted=(cloud&&!w&&!hot)||(selected&&!hot&&!w);
       const radius=hot?6:w?5.4:muted?2.4:4;
+      p.gap=radius+1.6;
       el('circle',{cx:p.x,cy:p.y,r:radius+3,fill:'transparent'},null,g);
       el('circle',{cx:p.x,cy:p.y,r:radius,fill:w?tint:muted?faint:white,stroke:w?white:tint,
         'stroke-width':muted?0:2,opacity:muted?.45:1},null,g);
       el('title',{},g.getAttribute('aria-label'),g);
     }
-    const labels=selected?[selected,...main.filter(k=>k!==selected).slice(0,phone?1:3)]:
-      (mode==='steps'?[...new Set([...pathPoints].reverse().map(family))]:[...new Set([family(pathPoints.at(-1)),...main])]);
+    const labels=selected?[]:(mode==='steps'?[...new Set([...pathPoints].reverse().map(family))]:[...new Set([family(pathPoints.at(-1)),...main])]);
     const items=labels.slice(0,phone?5:7).map(k=>{
       let anchors=pts.filter(p=>p.series===k).sort((a,b)=>a.d.score-b.d.score);
       if(!phone && anchors.length>1 && k.includes('opus'))anchors=anchors.slice(-1);
@@ -242,17 +308,20 @@ function frontierLens(svg, draw, initialQuery) {
         labelName:name(p.d),labelDetail:p.d.effort+' · '+cents(p.d.c)}))};
     }).filter(item=>item.anchors.length);
     let out;
-    do{
+    if(selected){
+      out=annotate(selected,pts,segs,W,H,{left:L+1,right:W-3,top:26,bottom:B-2},
+        r=>r?activate(r):focus(null));
+    }else do{
       out=layoutLabels(items,W,H,pts,segs,{left:L+1,right:W-3,top:24,bottom:B-3});
       if(!out.metrics.labelOverlaps&&!out.metrics.leaderCrossings&&!out.metrics.leaderLabelCrossings&&out.placed.every(Boolean))break;
       items.pop();
     }while(items.length);
-    const shown=items.length?out.placed.filter(Boolean):[];
-    for(const {pt,r,leader} of shown){
+    const shown=(selected||items.length)?out.placed.filter(Boolean):[];
+    if(!selected)for(const {pt,r,leader} of shown){
       const c=color(pt.d),g=el('g',{class:'decision-label'});
       action(g,pt.d);
       el('path',{d:'M'+leader.x1+' '+leader.y1+'L'+leader.x2+' '+leader.y2,stroke:c,'stroke-width':1.4,fill:'none'},null,g);
-      el('rect',{...r,rx:3,fill:paper,'fill-opacity':.96},null,g);
+      el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,rx:3,fill:paper,'fill-opacity':.96},null,g);
       el('text',{x:r.x+4,y:r.y+11,'font-size':12,'font-weight':650,fill:c},pt.labelName,g);
       el('text',{x:r.x+4,y:r.y+24,'font-size':10.7,'font-weight':500,fill:ink},pt.labelDetail,g);
     }
@@ -260,11 +329,10 @@ function frontierLens(svg, draw, initialQuery) {
       const r=groups.get(k)[0],b=btn(rail,name(r),selected===k,()=>{chosen=null;focus(k)});
       b.style.setProperty('--series',color(r));b.dataset.series=k;
     }
-    if(selected&&!main.includes(selected))btn(rail,'Clear selection',true,()=>focus(selected));
     const defaultPoint=groups.get(selected)?.find(p=>p.id===chosen) ||
-      (selected?peak(groups.get(selected)):pathPoints.at(-1));
+      (selected?peak(groups.get(selected).filter(p=>!p.inspectionOnly)):pathPoints.at(-1));
     inspect(defaultPoint);
-    key.textContent=(step?'─┘ Best score within budget   ':'')+'● Frontier   ○ Other effort'+(cloud?' · All routes':'');
+    if(!selected)key.textContent=(step?'─┘ Best score within budget   ':'')+'● Frontier   ○ Other effort'+(cloud?' · All routes':'');
     if(personal)key.title='Enabled Codex, Claude and Google routes excluding restricted models. Original includes all reference routes.';
     context();
     $('gaps').textContent=unknown.length?'Price unavailable for '+unknown.join(', ')+'. See Original for unpriced scores.':'Only measured scores with positive cost estimates enter the frontier.';
@@ -272,5 +340,5 @@ function frontierLens(svg, draw, initialQuery) {
       frontier:line.map(r=>r.id),outOfBounds:shown.filter(p=>p.r.x<0||p.r.y<0||p.r.x+p.r.w>W||p.r.y+p.r.h>H).length,...archive};
     return true;
   }
-  return {paint,cost,read,write,get mode(){return mode}};
+  return {paint,cost,read,write,annotate,seriesColor,get mode(){return mode}};
 }

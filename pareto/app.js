@@ -2,8 +2,6 @@
   const svg = document.querySelector('#plot');
   const ns = 'http://www.w3.org/2000/svg';
   const order = ['none', 'minimal', 'low', 'medium', 'default', 'high', 'xhigh', 'max', 'persistent'];
-  const hueTable = [0, 180, 60, 240, 120, 300, 30, 210, 90, 270, 150, 330, 15, 195, 75, 255, 135, 315, 45, 225, 105, 285, 165, 345];
-  const lightShift = [0, 0.05, -0.04];
 
   const PRESETS = [
     { id: '200', label: 'USD 200', set: { openai: 'pro20', anthropic: 'max20', google: 'ultra20', go: 'plus', muse: 'maximum' } },
@@ -86,9 +84,7 @@
     const keys = [...peak.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k);
     stablePalette = new Map();
     keys.forEach((k, i) => {
-      const h = hueTable[i % hueTable.length] + Math.floor(i / hueTable.length) * 13;
-      const dl = lightShift[i % lightShift.length];
-      stablePalette.set(k, `oklch(from color-mix(in oklab,var(--chart-1) 78%,var(--foreground)) calc(l + ${dl}) c calc(h + ${h}))`);
+      stablePalette.set(k, lens.seriesColor(k, i));
     });
   }
 
@@ -383,6 +379,7 @@
     const byId = new Map(allPts.map(p => [p.id, p]));
     const labelItems = [];
     for (const [key, rows] of groups) {
+      if (active && groups.has(active)) break;
       const sorted = [...rows].sort((a, b) => order.indexOf(a.effort) - order.indexOf(b.effort) || a.score - b.score);
       const anchors = sorted.map(d => ({ ...byId.get(d.id), labelName: d.full_name || d.name, labelDetail: d.effort + ' · ' + routeName(d.route) }));
       labelItems.push({ kind: 'series', series: key, anchors });
@@ -400,7 +397,7 @@
     const extraItems = [];
     for (const p of allPts) {
       if (chosenAnchorBySeries.get(p.series) === p.id) continue;
-      if (detail === 2 || (detail === 1 && p.series === active)) extraItems.push({ kind: 'effort', series: p.series, anchors: [{ ...p, labelName: p.d.effort, labelDetail: '' }] });
+      if (!active && detail === 2) extraItems.push({ kind: 'effort', series: p.series, anchors: [{ ...p, labelName: p.d.effort, labelDetail: '' }] });
     }
     let finalPlaced = seriesPlaced;
     let metrics = seriesMetrics;
@@ -469,7 +466,13 @@
       });
     });
 
-    const expectedLabels = labelItems.length + extraItems.length;
+    if (active && groups.has(active)) {
+      const quotes = lens.annotate(active, allPts, curveSegs, W, H,
+        {left:44,right:W-6,top:34,bottom:H-56}, () => focusSeries(null));
+      finalPlaced = quotes.placed;
+      metrics = quotes.metrics;
+    }
+    const expectedLabels = active && groups.has(active) ? groups.get(active).length : labelItems.length + extraItems.length;
     const placedCount = finalPlaced.filter(Boolean).length;
     const badLayout = metrics.labelOverlaps > 0 || metrics.leaderCrossings > 0 || metrics.leaderLabelCrossings > 0 || placedCount < expectedLabels || (growth === 0 && (metrics.maxLeaderLen > 110 || metrics.leaderCurveCrossings > 3));
     if (badLayout) {

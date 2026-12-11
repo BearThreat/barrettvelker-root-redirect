@@ -1,20 +1,28 @@
 :where(:root) {--font-sans:Inter,ui-sans-serif,system-ui,sans-serif;--radius:7px}
 :root[data-appearance="light"] {
   color-scheme:light;
-  --foreground:#152337;--background:#fff;--muted-foreground:#546374;--primary:#096556;
-  --border:#d4dde1;--secondary:#f4f7f8;--primary-foreground:#fff;
-  --chart-1:#156b9b;--chart-2:#a14426;--chart-3:#217551;
-  --cyan:#00768f;--slate:#566887;--peach:#b74b20;--teal:#037467;--blue:#225eca;
-  --orchid:#962479;--violet:#6f53b5;--gold:#896313;
+  --foreground:#202b3d;--background:#faf7ef;--muted-foreground:#5f5a54;--primary:#234f88;
+  --border:#d9d1c4;--secondary:#efe9de;--primary-foreground:#fffefa;
+  --ocean:#144e9b;--peach:#984720;--blue:#65519c;--gold:#805b11;
+  --cyan:#136588;--slate:#4d6280;--orchid:#97405e;--violet:#604c70;
 }
 :root[data-appearance="dark"] {
   color-scheme:dark;
-  --foreground:#eff3f4;--background:#101617;--muted-foreground:#acbabb;--border:#334040;
-  --secondary:#202d2d;--primary:#85d6be;--primary-foreground:#0d1916;
-  --chart-1:#90c5ff;--chart-2:#ff9c5e;--chart-3:#5ee3a1;
-  --cyan:#6dcff3;--slate:#afc7d7;--peach:#ff9e70;--teal:#60d9ba;--blue:#84b5ff;
-  --orchid:#f6a0dc;--violet:#c6b2ff;--gold:#ebc576;
+  --foreground:#f7f1e4;--background:#171b22;--muted-foreground:#c1bbaf;--border:#454342;
+  --secondary:#2a303b;--primary:#a2c8ff;--primary-foreground:#142237;
+  --ocean:#83baff;--peach:#ffb581;--blue:#c1b1ff;--gold:#dfc17b;
+  --cyan:#94d2f2;--slate:#a4bada;--orchid:#eda6ba;--violet:#d9b5dd;
 }
+:root[data-appearance] {
+  --chart-1:var(--ocean);--chart-2:var(--peach);--chart-3:var(--gold);
+}
+html[data-appearance] body.pareto-page {
+  --primary:var(--ocean);--primary-foreground:var(--surface);
+}
+.quote-label{cursor:pointer}
+.shape-key:has(strong){display:flex;align-items:center;gap:10px;justify-content:space-between}
+.shape-key strong {color:var(--foreground);font-weight:650;font-size:13px}
+.shape-key button {font:inherit;color:var(--primary);background:transparent;border:0;cursor:pointer;padding:5px 2px;white-space:nowrap}
 body.pareto-page{--plot-paper:var(--surface);background:var(--bg)}
 .report-head,.pareto-hero{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #theme{display:inline-flex;flex:none;background:var(--secondary);border-radius:20px;border:1px solid var(--border);padding:2px}

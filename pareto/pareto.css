@@ -42,7 +42,7 @@
 .chart-card,
 .table-card,
 .caveats-card {
-  background: var(--surface, #111716);
+  background: var(--surface, #171b22);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 1rem 1.15rem;
@@ -76,15 +76,15 @@
 }
 
 .badge-latest {
-  background: rgba(47, 177, 114, 0.18);
-  color: #7ee8b2;
-  border: 1px solid rgba(47, 177, 114, 0.42);
+  background: color-mix(in srgb, var(--ocean) 18%, transparent);
+  color: var(--ocean);
+  border: 1px solid color-mix(in srgb, var(--ocean) 42%, transparent);
 }
 
 .badge-archive {
-  background: rgba(210, 122, 158, 0.16);
-  color: #f0abc6;
-  border: 1px solid rgba(210, 122, 158, 0.4);
+  background: color-mix(in srgb, var(--peach) 16%, transparent);
+  color: var(--peach);
+  border: 1px solid color-mix(in srgb, var(--peach) 40%, transparent);
 }
 
 .badge-lab {
@@ -140,17 +140,17 @@
 
 .ext-pill:hover {
   border-color: var(--primary);
-  background: #182722;
+  background: var(--secondary);
 }
 
 .ext-pill.tweet-pill {
-  border-color: rgba(47, 177, 114, 0.5);
-  background: rgba(47, 177, 114, 0.14);
-  color: #9bf2c4;
+  border-color: color-mix(in srgb, var(--ocean) 50%, transparent);
+  background: color-mix(in srgb, var(--ocean) 14%, transparent);
+  color: var(--ocean);
 }
 
 .ext-pill.tweet-pill:hover {
-  background: rgba(47, 177, 114, 0.24);
+  background: color-mix(in srgb, var(--ocean) 24%, transparent);
 }
 
 .timeline-controls {
@@ -206,8 +206,8 @@
 }
 
 .chip-btn.chip-accent {
-  border-color: rgba(47, 177, 114, 0.5);
-  color: #8ceab9;
+  border-color: color-mix(in srgb, var(--ocean) 50%, transparent);
+  color: var(--ocean);
 }
 
 .chart-head {
@@ -231,9 +231,9 @@
 .status-msg {
   padding: 0.75rem 0.9rem;
   border-radius: 8px;
-  background: rgba(210, 122, 158, 0.14);
-  border: 1px solid rgba(210, 122, 158, 0.4);
-  color: #f4bfd3;
+  background: color-mix(in srgb, var(--peach) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--peach) 40%, transparent);
+  color: var(--peach);
   font-size: 0.85rem;
 }
 
@@ -256,14 +256,14 @@
   font-size: 12px;
   font-weight: 650;
   paint-order: stroke fill;
-  stroke: var(--surface, #111716);
+  stroke: var(--surface, #171b22);
   stroke-width: 3.5px;
   stroke-linejoin: round;
 }
 
 .model .level {
   paint-order: stroke fill;
-  stroke: var(--surface, #111716);
+  stroke: var(--surface, #171b22);
   stroke-width: 3px;
   stroke-linejoin: round;
 }
@@ -272,7 +272,7 @@
   font-size: 10px;
   opacity: 0.88;
   paint-order: stroke fill;
-  stroke: var(--surface, #111716);
+  stroke: var(--surface, #171b22);
   stroke-width: 3px;
   stroke-linejoin: round;
 }
@@ -340,7 +340,7 @@
 
 .leader-halo {
   pointer-events: none;
-  stroke: var(--surface, #111716);
+  stroke: var(--surface, #171b22);
   stroke-width: 3.2;
   stroke-opacity: 0.88;
   fill: none;
@@ -421,7 +421,7 @@ table.plans {
 }
 
 .plans tr.on td {
-  background: rgba(47, 177, 114, 0.06);
+  background: color-mix(in srgb, var(--ocean) 6%, transparent);
 }
 
 .plans tr.grp td {
@@ -500,8 +500,8 @@ table.plans {
 
 [data-appearance=light] .badge-latest,
 [data-appearance=light] .tweet-pill,
-[data-appearance=light] .chip-accent {color:#125d40}
+[data-appearance=light] .chip-accent {color:var(--ocean)}
 [data-appearance=light] .badge-archive,
-[data-appearance=light] .status-msg {color:#852344}
-[data-appearance=light] .ext-pill:hover {background:#deefe5}
+[data-appearance=light] .status-msg {color:var(--peach)}
+[data-appearance=light] .ext-pill:hover {background:var(--secondary)}
 .caveats-card a {text-decoration-color:var(--primary);text-underline-offset:3px}

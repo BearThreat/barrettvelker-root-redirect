@@ -24,7 +24,12 @@ function leaderEdgePoint(px,py,r){
 function layoutLabels(items,W,H,obstacles,curveSegs,bounds){
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),font=getComputedStyle(document.body).fontFamily;
   const B=bounds||{left:44,right:W-6,top:34,bottom:H-56};
-  const measure=(name,detail,isSeries)=>{
+  const measure=(name,detail,isSeries,quote)=>{
+    if(quote){
+      ctx.font='600 11.5px '+font;
+      if(detail)return {w:Math.ceil(Math.max(ctx.measureText(name).width,ctx.measureText(detail).width))+12,h:34};
+      return {w:Math.ceil(ctx.measureText(name).width)+16,h:22};
+    }
     ctx.font=(isSeries?'650 12px ':'11px ')+font;
     let nw=ctx.measureText(name).width;
     let dw=0;
@@ -34,11 +39,12 @@ function layoutLabels(items,W,H,obstacles,curveSegs,bounds){
   // Precompute candidate (anchor point, box, leader, static cost) per label item.
   const allOptions=items.map(item=>{
     let cands=[];
-    const isSeries=item.kind==='series';
+    const isSeries=item.kind==='series', quote=item.kind==='quote';
+    const expanded=quote && item.expanded;
     const nPts=item.anchors.length;
-    const radii=isSeries?[9,18,30,46,68,96,132,172]:[8,15,24,36,52,72];
+    const radii=expanded?[10,16,24,34,46,60,76,96,120,150,190,234,285,350]:(isSeries||quote)?[9,18,30,46,68,96,132,172]:[8,15,24,36,52,72];
     for(let ai=0;ai<nPts;ai++){
-      let pt=item.anchors[ai],b=measure(pt.labelName,pt.labelDetail,isSeries);
+      let pt=item.anchors[ai],b=measure(pt.labelName,pt.labelDetail,isSeries,quote);
       // Prefer curve endpoints (top/max first, bottom/low second) so names read naturally off line terminals.
       let endPref=nPts>1?(ai===nPts-1?-18:ai===0?-10:0):0;
       // Isolation bonus: prefer anchoring at a point separated from unrelated series' markers.
@@ -58,6 +64,13 @@ function layoutLabels(items,W,H,obstacles,curveSegs,bounds){
           [rad,rad*0.45],[-b.w-rad,rad*0.45],
           [-b.w/2,-b.h-rad],[-b.w/2,rad]
         ];
+        if(expanded){
+          // Dense plots need more than the eight compass directions. Search both flanks
+          // of each point without ever putting a label over a marker.
+          for(const sx of [-b.w-10,10,-b.w/4,-3*b.w/4]){
+            offsets.push([sx,rad],[sx,-rad-b.h]);
+          }
+        }
         for(let [dx,dy] of offsets){
           let rx=Math.round(Math.max(B.left,Math.min(B.right-b.w,pt.x+dx)));
           let ry=Math.round(Math.max(B.top,Math.min(B.bottom-b.h,pt.y+dy)));
@@ -67,7 +80,7 @@ function layoutLabels(items,W,H,obstacles,curveSegs,bounds){
           // Hard guard: never cover any plotted data point marker.
           let hitsMarker=false;
           for(let o of obstacles){
-            let minGap=o.id===pt.d.id?7:8.5;
+            let minGap=quote && o.gap ? o.gap : o.id===pt.d.id?7:8.5;
             if(segmentRectDistance(o.x,o.y,r)<minGap){hitsMarker=true;break}
           }
           if(hitsMarker)continue;
@@ -101,7 +114,7 @@ function layoutLabels(items,W,H,obstacles,curveSegs,bounds){
     let kept=[],perAnchor=new Map();
     for(let c of cands){
       let id=c.pt.d.id,n=perAnchor.get(id)||0;
-      if(n<12&&kept.length<72){perAnchor.set(id,n+1);kept.push(c)}
+      if(n<(expanded?48:12)&&kept.length<72){perAnchor.set(id,n+1);kept.push(c)}
     }
     return kept;
   });
