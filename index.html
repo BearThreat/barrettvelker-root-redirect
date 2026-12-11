@@ -1,174 +1,112 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Barrett Velker</title>
-    <meta
-      name="description"
-      content="Barrett Velker writes and builds around AI systems, agent-operable software, practical automation, and the human consequences of new tools."
-    />
-    <link rel="canonical" href="https://barrettvelker.com/" />
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body class="home-page">
-    <header class="site-header">
-      <div class="bar">
-        <a class="brand" href="./index.html">Barrett Velker</a>
-        <nav class="nav" aria-label="Primary">
-          <a href="#work">Work</a>
-          <a href="#notes">Notes</a>
-          <a href="./pareto/">AI Frontier</a>
-          <a href="https://x.com/Bear_the_AI_guy">X</a>
-          <a href="https://github.com/BearThreat">GitHub</a>
-          <a href="https://sms.barrettvelker.com/">OpenClaw SMS</a>
-        </nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- security-meta:start (tools/csp_meta.py) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://images.unsplash.com; media-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- security-meta:end -->
+  <title>Barrett Velker — Thumos Bear</title>
+  <meta name="description" content="I build software that AI agents can use. Projects and notes on AI, automation, and what makes a tool worth building.">
+  <link rel="canonical" href="https://barrettvelker.com/">
+  <link rel="icon" href="./assets/x-profile-avatar.jpg">
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/newsreader.woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./assets/home.css">
+  <script src="./assets/theme.js"></script>
+</head>
+<body class="folio">
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="./index.html"><img src="./assets/profile-higher-quality-alt-2.jpeg" width="36" height="36" alt="Barrett Velker"><span>Thumos Bear</span></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#work">Work</a>
+        <a href="#notes">Notes</a>
+        <a href="./pareto/">AI Frontier</a>
+      </nav>
+      <div id="theme" role="group" aria-label="Appearance"></div>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="name">
+      <div>
+        <h1 id="name">Barrett <i>Velker</i></h1>
+        <p>I build software AI agents can use. The harder question is what’s worth automating.</p>
+        <div class="links">
+          <a href="https://x.com/Bear_the_AI_guy">@Bear_the_AI_guy <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/BearThreat">GitHub <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-    </header>
-
-    <main>
-      <section class="home-hero">
-        <div class="home-hero-inner">
-          <div class="profile-orb" aria-label="Profile image transforming into X avatar">
-            <img
-              class="profile-orb-face"
-              src="./assets/profile-higher-quality-alt-2.jpeg"
-              alt="Barrett Velker profile photo"
-            />
-            <img
-              class="profile-orb-avatar"
-              src="./assets/x-profile-avatar.jpg"
-              alt="Thumos Bear X avatar"
-            />
-            <div class="profile-orb-ring" aria-hidden="true"></div>
-          </div>
-          <div class="hero-copy">
-            <p class="eyebrow">Thumos Bear / @Bear_the_AI_guy</p>
-            <h1>AI systems, software as leverage, and tools that change what people can do.</h1>
-            <p>
-              I write and build around agent-operable software, practical
-              automation, AI infrastructure, and the deeper question behind every
-              tool: what should exist, and why?
-            </p>
-            <div class="hero-actions">
-              <a class="button" href="https://x.com/Bear_the_AI_guy">Read on X</a>
-              <a class="button secondary" href="#work">See current work</a>
-            </div>
-          </div>
+      <img class="engraving" src="./assets/x-profile-avatar.jpg" alt="The Thumos Bear engraving from my X profile" width="400" height="400" fetchpriority="high">
+    </section>
+    <section id="work" aria-labelledby="projects">
+      <h2 id="projects">Selected work</h2>
+      <a class="feature" href="./pareto/">
+        <div>
+          <h3>AI Model Pareto Frontier <span aria-hidden="true">↗</span></h3>
+          <p>How much intelligence does your subscription buy? Compare model scores and effective cost per task across plans.</p>
         </div>
-      </section>
-
-      <section class="section" id="work">
-        <div class="inner split">
-          <div class="section-head">
-            <p class="eyebrow muted-eyebrow">Current Focus</p>
-            <h2>Turning process into software.</h2>
-          </div>
-          <div class="lede">
-            <p>
-              The center of gravity is simple: if a workflow can be made clear,
-              it can usually be made executable. AI raises the ceiling on that
-              idea by making software interfaces, agents, and human intent fit
-              together more tightly.
-            </p>
-            <p>
-              That means building systems with accessible APIs, explicit
-              operating loops, durable memory, verification, and enough taste to
-              know which automations are actually worth creating.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section class="section alt" id="notes">
-        <div class="inner">
-          <div class="section-head">
-            <p class="eyebrow muted-eyebrow">From The Feed</p>
-            <h2>Recurring themes</h2>
-          </div>
-          <div class="grid-3">
-            <article class="panel feature-panel">
-              <h3>Agent-operable software</h3>
-              <p>
-                Software should expose cheap, useful, LLM-accessible APIs. The
-                future belongs to tools that can be composed by humans and
-                agents together.
-              </p>
-            </article>
-            <article class="panel feature-panel">
-              <h3>Taste and purpose</h3>
-              <p>
-                Taste is not decoration. It is detailed knowledge of what
-                should exist, why it matters, and which compromises make the
-                system worse.
-              </p>
-            </article>
-            <article class="panel feature-panel">
-              <h3>Embodied leverage</h3>
-              <p>
-                The interesting tools do more than answer questions. They
-                reshape habits, workflows, attention, and the practical space of
-                action.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section dark">
-        <div class="inner split">
-          <div class="section-head">
-            <p class="eyebrow">Public Projects</p>
-            <h2>Useful surfaces</h2>
-          </div>
-          <div class="link-list">
-            <a href="./pareto/">
-              <span>AI Model Pareto Frontier</span>
-              <strong>Capability vs effective subscription cost across $20, $100, and $200 tiers, tracked across releases</strong>
-            </a>
-            <a href="https://github.com/BearThreat">
-              <span>GitHub</span>
-              <strong>Code, experiments, and public technical work</strong>
-            </a>
-            <a href="https://sms.barrettvelker.com/">
-              <span>OpenClaw Family Assistant</span>
-              <strong>Public SMS service information and policy pages</strong>
-            </a>
-            <a href="./sleep-stack.html">
-              <span>Sleep Stack</span>
-              <strong>Personal supplement notes and product references</strong>
-            </a>
-            <a href="./energy-stack.html">
-              <span>Energy Stack</span>
-              <strong>Daytime focus and energy stack notes</strong>
-            </a>
-            <a href="./longevity-stack.html">
-              <span>Longevity Stack</span>
-              <strong>Baseline health and longevity stack notes</strong>
-            </a>
-            <a href="./ender-3-neo-btt-diagnostic.html">
-              <span>Ender-3 Neo + BTT Diagnostic</span>
-              <strong>Motherboard-swap troubleshooting guide for Zack's printer</strong>
-            </a>
-            <a href="./party-tanks/">
-              <span>Party Tanks</span>
-              <strong>Jackbox-style shared-screen tank party game with phone controllers</strong>
-            </a>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <div class="inner footer-copy">
-        <div class="footer-links">
-          <a href="https://x.com/Bear_the_AI_guy">X</a>
-          <a href="https://github.com/BearThreat">GitHub</a>
-          <a href="https://sms.barrettvelker.com/privacy.html">Privacy</a>
-          <a href="https://sms.barrettvelker.com/terms.html">Terms</a>
-        </div>
-        <div>Barrett Velker</div>
-      </div>
-    </footer>
-  </body>
+        <svg viewBox="0 0 192 82" fill="none" stroke="currentColor" aria-hidden="true">
+          <!-- USD 200 frontier, 2026-12-11-usage-audit. A dated illustration, not a live quote. -->
+          <path d="M8 4v71h178M8 52h178M8 29h178M8 6h178" opacity=".28" stroke-dasharray="2 3"/>
+          <path d="M14.0 56.6H16.3V52.4H25.9V48.9H36.6V42.2H38.4V31.6H47.5V27.4H51.4V26.0H63.9V23.2H63.9V23.1H82.1V16.5H89.2V15.3H91.5V14.5H102.1V14.5H114.0V11.3H179.0V10.0H186" stroke-width="1.7"/>
+          <g fill="currentColor" stroke="none">
+            <circle cx="14.0" cy="56.6" r="2.8" opacity="1"/>
+            <circle cx="16.3" cy="52.4" r="2.8" opacity="1"/>
+            <circle cx="22.1" cy="70.0" r="1.65" opacity="0.48"/>
+            <circle cx="25.9" cy="48.9" r="2.8" opacity="1"/>
+            <circle cx="36.6" cy="42.2" r="2.8" opacity="1"/>
+            <circle cx="37.0" cy="47.6" r="1.65" opacity="0.48"/>
+            <circle cx="38.1" cy="44.1" r="1.65" opacity="0.48"/>
+            <circle cx="38.4" cy="31.6" r="2.8" opacity="1"/>
+            <circle cx="42.7" cy="46.2" r="1.65" opacity="0.48"/>
+            <circle cx="47.5" cy="27.4" r="2.8" opacity="1"/>
+            <circle cx="49.0" cy="62.5" r="1.65" opacity="0.48"/>
+            <circle cx="51.4" cy="26.0" r="2.8" opacity="1"/>
+            <circle cx="62.4" cy="33.4" r="1.65" opacity="0.48"/>
+            <circle cx="63.9" cy="23.2" r="2.8" opacity="1"/>
+            <circle cx="63.9" cy="23.1" r="2.8" opacity="1"/>
+            <circle cx="64.1" cy="27.2" r="1.65" opacity="0.48"/>
+            <circle cx="74.6" cy="38.9" r="1.65" opacity="0.48"/>
+            <circle cx="82.1" cy="16.5" r="2.8" opacity="1"/>
+            <circle cx="82.9" cy="18.6" r="1.65" opacity="0.48"/>
+            <circle cx="84.2" cy="32.7" r="1.65" opacity="0.48"/>
+            <circle cx="89.2" cy="15.3" r="2.8" opacity="1"/>
+            <circle cx="91.5" cy="14.5" r="2.8" opacity="1"/>
+            <circle cx="98.0" cy="15.6" r="1.65" opacity="0.48"/>
+            <circle cx="99.7" cy="22.7" r="1.65" opacity="0.48"/>
+            <circle cx="102.1" cy="14.5" r="2.8" opacity="1"/>
+            <circle cx="113.8" cy="19.9" r="1.65" opacity="0.48"/>
+            <circle cx="114.0" cy="11.3" r="2.8" opacity="1"/>
+            <circle cx="119.2" cy="29.0" r="1.65" opacity="0.48"/>
+            <circle cx="124.9" cy="24.8" r="1.65" opacity="0.48"/>
+            <circle cx="144.7" cy="13.2" r="1.65" opacity="0.48"/>
+            <circle cx="149.2" cy="15.1" r="1.65" opacity="0.48"/>
+            <circle cx="162.8" cy="14.5" r="1.65" opacity="0.48"/>
+            <circle cx="179.0" cy="10.0" r="2.8" opacity="1"/>
+          </g>
+        </svg>
+      </a>
+      <a class="entry" href="./party-tanks/"><h3>Party Tanks</h3><p>Play on one screen. Use your phone as the controller.</p><span aria-hidden="true">↗</span></a>
+      <a class="entry" href="./ender-3-neo-btt-diagnostic.html"><h3>Ender-3 Neo</h3><p>Diagnose a 3D printer after a motherboard swap.</p><span aria-hidden="true">↗</span></a>
+      <a class="entry" href="https://sms.barrettvelker.com/"><h3>Family Assistant</h3><p>How the OpenClaw family text service works.</p><span aria-hidden="true">↗</span></a>
+    </section>
+    <section id="notes" aria-labelledby="writing">
+      <h2 id="writing">Notes from X</h2>
+      <a class="post" href="https://x.com/Bear_the_AI_guy/status/2102727676255420599"><time datetime="2026-09-23">Sep 23, 2026</time><h3>Writing with LLMs is like sculpting with a glue gun.</h3><span aria-hidden="true">↗</span></a>
+      <a class="post" href="https://x.com/Bear_the_AI_guy/status/2077033653641588960"><time datetime="2026-07-14">Jul 14, 2026</time><h3>The ethics of a technology is the purpose of the tool</h3><span aria-hidden="true">↗</span></a>
+      <a class="post" href="https://x.com/Bear_the_AI_guy/status/2076670404144329146"><time datetime="2026-07-13">Jul 13, 2026</time><h3>Math is not a subset of language. It's the other way around. Language is a subset of math.</h3><span aria-hidden="true">↗</span></a>
+    </section>
+    <section class="stacks" aria-labelledby="stack-title">
+      <h2 id="stack-title">Personal notes</h2>
+      <div class="links"><a href="./sleep-stack.html">Sleep Stack</a><a href="./energy-stack.html">Energy Stack</a><a href="./longevity-stack.html">Longevity Stack</a></div>
+    </section>
+  </main>
+  <footer>
+    <span>Barrett Velker</span>
+    <a href="https://sms.barrettvelker.com/privacy.html">SMS privacy</a>
+    <a href="https://sms.barrettvelker.com/terms.html">Terms</a>
+  </footer>
+</body>
 </html>

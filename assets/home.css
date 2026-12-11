@@ -1,0 +1,65 @@
+.folio { --max: 952px; font-size: 16px }
+.folio :is(.bar,main,footer) { width: min(calc(100% - clamp(40px, 10vw, 120px)), var(--max)); margin-inline: auto }
+.folio h1,.folio h3 { font-family: var(--serif); font-weight: 460; margin: 0; line-height: 1.14; letter-spacing: -.025em }
+.folio .brand { display: flex; align-items: center; gap: 11px; font: 560 22px/1 var(--serif); letter-spacing: -.04em; margin-right: auto }
+.brand img { object-fit: cover; border-radius: 50%; border: 1px solid var(--line) }
+.folio .bar { display:flex; align-items:center; flex-wrap:nowrap; flex-direction:row; padding-block: 18px; gap:clamp(12px, 3vw, 38px) }
+.folio .bar .nav { gap: clamp(14px, 2.6vw, 34px); font-size: .9rem; font-weight: 520 }
+.folio .nav a { color:var(--ink) }
+.folio a { text-decoration: none }
+.folio a:hover,.folio a:hover h3,.folio .nav a:hover { color:var(--accent) }
+.folio p { margin:0; color:var(--muted) }
+.folio .intro { padding-block: clamp(50px, 6vw, 86px); display:grid; align-items:center; grid-template-columns: minmax(0,1fr) 25%; gap:4% }
+.folio h1 { font-size: clamp(60px,8.6vw,104px); letter-spacing:-.061em; line-height:1; font-weight:425 }
+.folio h1 i { color:var(--accent); font-weight:375 }
+.intro p { font-size:clamp(17px,1.85vw,21px); max-width:43ch; line-height:1.52; letter-spacing:-.025em; margin-block:16px 23px }
+.engraving { width:100%; height:auto; border-radius:50%; outline:1px solid var(--line); outline-offset:6px }
+.folio .links { display:flex; gap:8px 25px; flex-wrap:wrap; font-size:15px; font-weight:540 }
+.links a { border-bottom:1px solid var(--line) }
+.links a:hover { border-color:currentColor }
+.folio a span[aria-hidden] { color: var(--accent); font: 400 1.05em var(--font-sans) }
+.folio section { scroll-margin-top:100px }
+.folio h2 { display:flex; align-items:center; gap:18px; color:var(--accent); margin:0; font:600 12px/1.4 var(--font-sans); letter-spacing:.15em; text-transform:uppercase }
+.folio h2::after { content:''; flex:1; height:1px; background:var(--line) }
+.feature,.entry,.post { display:grid; align-items:center; gap:24px; border-bottom:1px solid var(--line); padding-block:20px }
+.feature { grid-template-columns:1fr 22%; padding-block:34px }
+.feature svg { color:var(--accent); width:100% }
+.feature p { max-width:58ch; margin-top:8px; line-height:1.55 }
+.feature h3 { font-size:clamp(29px,3.8vw,40px); letter-spacing:-.04em }
+.feature h3 span { vertical-align:.06em }
+.entry { grid-template-columns: 24% 1fr auto }
+.entry h3, .post h3 { font-size:clamp(21px,2.25vw,26px) }
+.entry p { font-size:15px }
+#notes, .stacks { margin-top:60px }
+.post { grid-template-columns:130px 1fr auto; padding-block:25px }
+.post time { color:var(--muted); font-size:14px; font-variant-numeric: tabular-nums }
+.stacks .links { padding-block:28px 70px }
+.folio footer { display:flex; align-items:center; gap:20px; font-size:13px; color:var(--muted); padding-block:24px 42px; border-top:1px solid var(--line) }
+.folio footer span { margin-right:auto }
+@media (max-width:720px) {
+  .folio .brand span { display:none }
+  .folio .bar { padding-block:12px }
+  .folio .bar .nav { font-size:14px; flex-wrap:nowrap }
+  .folio .intro { display:block; position:relative; padding-block:42px 46px }
+  .folio h1 { font-size:clamp(49px,13.6vw,76px); line-height:.94; width:min-content }
+  .engraving { position:absolute; right:4px; top:42px; width:clamp(85px,24vw,143px) }
+  .intro p { margin-block:21px 16px }
+  .entry,.post { grid-template-columns:1fr auto; gap:5px 12px; align-items:baseline }
+  .entry p,.post h3 { grid-column:1 }
+  .entry span,.post span { grid-area: 1/2 }
+  .post { padding-block:18px }
+  #notes,.stacks { margin-top:44px }
+  .feature { grid-template-columns:1fr; padding-block:25px }
+  .feature svg { display:none }
+  .feature p { font-size:15px }
+  .folio .links, .folio footer { gap:12px 16px }
+}
+@media(max-width:399px) {
+  .folio .bar .nav { gap:11px; font-size:13px }
+  .folio .brand img { width:30px; height:30px }
+  .folio .bar { gap:8px }
+  .folio .links, .folio footer { font-size:13px }
+}
+.folio .nav a[href="./pareto/"] { color:var(--accent); font-weight:640 }
+.folio main a:is(:hover,:focus-visible) h3 { text-decoration:underline; text-underline-offset:.17em; text-decoration-thickness:1px }
+.folio a:is(.entry,.post) > span[aria-hidden] { font-size:20px }
