@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- security-meta:start (tools/csp_meta.py) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://images.unsplash.com; media-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- security-meta:end -->
+    <title>AI Model Pareto Frontier — Effective Subscription Cost vs Capability | Barrett Velker</title>
+    <meta
+      name="description"
+      content="Interactive AI model Pareto frontier comparing Artificial Analysis Intelligence Index capability against effective per-task subscription pricing across OpenAI, Anthropic, Google, OpenCode Go, and Muse plans, tracked over time across model releases."
+    />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://barrettvelker.com/pareto/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AI Model Pareto Frontier — Effective Subscription Cost vs Capability" />
+    <meta
+      property="og:description"
+      content="Compare AI reasoning models on effective subscription USD/task across $20, $100 (5×), and $200 (20×) plans, with a versioned release timeline linked to lab announcements."
+    />
+    <meta property="og:url" content="https://barrettvelker.com/pareto/" />
+    <meta property="og:image" content="https://barrettvelker.com/assets/x-profile-avatar.jpg" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="AI Model Pareto Frontier — Barrett Velker" />
+    <meta
+      name="twitter:description"
+      content="Capability vs effective subscription cost across OpenAI, Anthropic, Google, OpenCode Go, and Muse tiers — updated across new model releases."
+    />
+    <meta name="twitter:image" content="https://barrettvelker.com/assets/x-profile-avatar.jpg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "AI Model Pareto Frontier — Effective Subscription Cost vs Capability",
+        "url": "https://barrettvelker.com/pareto/",
+        "description": "Interactive Pareto frontier tracking AI model capability (Artificial Analysis Intelligence Index) against effective per-task subscription cost across $20, $100, and $200 plans over time.",
+        "author": {
+          "@type": "Person",
+          "name": "Barrett Velker",
+          "url": "https://barrettvelker.com/"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="./pareto.css" />
+    <script defer src="./label-layout.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body class="home-page pareto-page">
+    <header class="site-header">
+      <div class="bar">
+        <a class="brand" href="../index.html">Barrett Velker</a>
+        <nav class="nav" aria-label="Primary">
+          <a href="../index.html#work">Work</a>
+          <a href="./" aria-current="page">AI Frontier</a>
+          <a href="https://x.com/Bear_the_AI_guy">X</a>
+          <a href="https://github.com/BearThreat">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="pareto-main">
+      <section class="pareto-hero">
+        <p class="eyebrow">Live Subscription Benchmark · Effective USD/Task</p>
+        <h1>AI Model Pareto Frontier</h1>
+        <p class="pareto-lede">
+          Capability (<a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis Intelligence Index</a>)
+          versus estimated effective subscription cost per benchmark task. Defaults to the <strong>$200 (20×)</strong> plans — switch to
+          <strong>$100 (5×)</strong>, the <strong>$20 roll-up</strong>, or individual tiers (including higher tiers like Pro 500), and step back
+          through previous release snapshots.
+        </p>
+      </section>
+
+      <section class="release-bar" aria-label="Release timeline and announcement">
+        <div class="release-top">
+          <div class="release-meta">
+            <div class="release-badges">
+              <span id="releaseBadge" class="badge badge-latest">Latest</span>
+              <span id="releaseDate" class="release-date">Loading…</span>
+              <span id="releaseLab" class="badge badge-lab"></span>
+            </div>
+            <h2 id="releaseTitle" class="release-title">Loading frontier snapshot…</h2>
+            <p id="releaseSummary" class="release-summary muted"></p>
+          </div>
+          <div class="release-links" id="releaseLinks"></div>
+        </div>
+        <div class="timeline-controls">
+          <div class="timeline-steppers">
+            <button type="button" id="olderBtn" class="chip-btn" disabled>← Older</button>
+            <button type="button" id="newerBtn" class="chip-btn" disabled>Newer →</button>
+            <button type="button" id="latestBtn" class="chip-btn chip-accent" hidden>Jump to latest</button>
+          </div>
+          <div id="snapshotChips" class="snapshot-chips" role="group" aria-label="Saved release snapshots"></div>
+        </div>
+      </section>
+
+      <section class="chart-card" aria-label="Pareto frontier chart">
+        <div class="chart-head">
+          <div>
+            <strong>Useful capability versus effective plan cost</strong>
+            <div id="benchmark" class="muted meta-line"></div>
+          </div>
+          <div class="toolbar-actions">
+            <div id="presets" class="presets" role="group" aria-label="Plan tier presets"></div>
+            <button type="button" id="copyLinkBtn" class="chip-btn">Copy link</button>
+          </div>
+        </div>
+        <p id="statusMsg" class="status-msg" role="status" hidden></p>
+        <svg id="plot" role="img" aria-label="Effective subscription cost versus capability, with connected reasoning levels for each model and plan"></svg>
+        <p id="selection" class="muted selection-line" aria-live="polite"></p>
+      </section>
+
+      <section class="table-card" aria-label="Subscription plan tradeoffs">
+        <div class="table-head">
+          <strong>Subscription tradeoffs</strong>
+          <span class="muted meta-line">ceiling = strongest model the plan reaches · bar = cheapest model at or above a shared capability bar · tap any plan row to plot that tier</span>
+        </div>
+        <p id="takeaway" class="takeaway"></p>
+        <div class="table-wrap">
+          <table class="plans">
+            <thead>
+              <tr>
+                <th>Plan</th>
+                <th class="n">USD/mo</th>
+                <th>Ceiling · AA</th>
+                <th id="barHead">Cheapest ≥ bar</th>
+              </tr>
+            </thead>
+            <tbody id="planRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <details class="caveats-card">
+        <summary>Legend, methodology, sources, and caveats</summary>
+        <p class="muted">
+          Color = model + route · ◆ pinned frontier reference · hollow marker = external subscription estimate · horizontal whiskers = sensitivity range (not statistical CI) · dashed line = central-estimate Pareto frontier. Each curve name attaches directly to its clearest crossing-free effort point with a colored bar and short leader; tap any curve to inspect all its reasoning levels and same-provider generation peers, and tap the background to reset. Tasks/month = monthly plan fee ÷ effective USD/task at that one model and effort; models share one subscription pool (not additive), and 5-hour rate caps can bind. Full utilization assumed.
+        </p>
+        <p id="freshness" class="muted"></p>
+        <p id="gaps" class="muted"></p>
+        <p class="source-links">
+          <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis</a> ·
+          <a href="https://openai.com/chatgpt/pricing/" target="_blank" rel="noopener noreferrer">OpenAI plans</a> ·
+          <a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Anthropic plans</a> ·
+          <a href="https://antigravity.google/blog/changes-to-antigravity-plans/" target="_blank" rel="noopener noreferrer">Google tier ratios</a> ·
+          <a href="https://x.com/PawelHuryn/status/2123360116724404479" target="_blank" rel="noopener noreferrer">Gemini measurement</a> ·
+          <a href="https://github.com/phuryn/experiments/tree/main/subscription-multipliers/04-muse-code" target="_blank" rel="noopener noreferrer">Muse experiment</a>
+        </p>
+      </details>
+    </main>
+
+    <footer class="footer">
+      <div class="inner footer-copy">
+        <div class="footer-links">
+          <a href="../index.html">Home</a>
+          <a href="https://x.com/Bear_the_AI_guy">X</a>
+          <a href="https://github.com/BearThreat">GitHub</a>
+          <a href="https://sms.barrettvelker.com/privacy.html">Privacy</a>
+          <a href="https://sms.barrettvelker.com/terms.html">Terms</a>
+        </div>
+        <div>Barrett Velker</div>
+      </div>
+    </footer>
+  </body>
+</html>

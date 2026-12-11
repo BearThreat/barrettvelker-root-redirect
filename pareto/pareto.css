@@ -1,0 +1,494 @@
+:root {
+  --background: #080b0a;
+  --foreground: #f3f7f4;
+  --muted-foreground: #a7b7af;
+  --secondary: #151e1c;
+  --border: #26332f;
+  --primary: #2fb172;
+  --primary-foreground: #07140d;
+  --chart-1: #5ea3ff;
+  --chart-2: #ff9c5e;
+  --chart-3: #5ee3a1;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.pareto-page {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.pareto-main {
+  width: min(100% - 2rem, 1080px);
+  margin: 0 auto;
+  padding: 2rem 0 4rem;
+}
+
+.pareto-hero {
+  margin-bottom: 1.35rem;
+}
+
+.pareto-hero h1 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.pareto-lede {
+  margin: 0;
+  max-width: 78ch;
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.pareto-lede a {
+  color: var(--foreground);
+  text-decoration-color: var(--primary);
+  text-underline-offset: 3px;
+}
+
+.release-bar,
+.chart-card,
+.table-card,
+.caveats-card {
+  background: var(--surface, #111716);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.release-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem 1.25rem;
+}
+
+.release-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.3rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.badge-latest {
+  background: rgba(47, 177, 114, 0.18);
+  color: #7ee8b2;
+  border: 1px solid rgba(47, 177, 114, 0.42);
+}
+
+.badge-archive {
+  background: rgba(210, 122, 158, 0.16);
+  color: #f0abc6;
+  border: 1px solid rgba(210, 122, 158, 0.4);
+}
+
+.badge-lab {
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+}
+
+.badge-lab:empty {
+  display: none;
+}
+
+.release-date {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.release-title {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.release-summary {
+  margin: 0.3rem 0 0;
+  font-size: 0.86rem;
+  max-width: 72ch;
+  line-height: 1.45;
+}
+
+.release-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.ext-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+  color: var(--foreground);
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.ext-pill:hover {
+  border-color: var(--primary);
+  background: #182722;
+}
+
+.ext-pill.tweet-pill {
+  border-color: rgba(47, 177, 114, 0.5);
+  background: rgba(47, 177, 114, 0.14);
+  color: #9bf2c4;
+}
+
+.ext-pill.tweet-pill:hover {
+  background: rgba(47, 177, 114, 0.24);
+}
+
+.timeline-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.85rem;
+  margin-top: 0.8rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.timeline-steppers,
+.snapshot-chips,
+.presets,
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.chip-btn,
+.presets button {
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.3rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+  color: var(--foreground);
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.chip-btn:hover:not(:disabled),
+.presets button:hover {
+  border-color: var(--primary);
+}
+
+.chip-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.chip-btn.on,
+.presets button.on {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+.chip-btn.chip-accent {
+  border-color: rgba(47, 177, 114, 0.5);
+  color: #8ceab9;
+}
+
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.65rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.meta-line {
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.muted {
+  color: var(--muted-foreground);
+}
+
+.status-msg {
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  background: rgba(210, 122, 158, 0.14);
+  border: 1px solid rgba(210, 122, 158, 0.4);
+  color: #f4bfd3;
+  font-size: 0.85rem;
+}
+
+#plot {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  margin-top: 0.25rem;
+}
+
+#plot text {
+  font-family: var(--font-sans);
+}
+
+.model {
+  cursor: pointer;
+}
+
+.model .name {
+  font-size: 12px;
+  font-weight: 650;
+  paint-order: stroke fill;
+  stroke: var(--surface, #111716);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.model .level {
+  paint-order: stroke fill;
+  stroke: var(--surface, #111716);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.model .effort {
+  font-size: 10px;
+  opacity: 0.88;
+  paint-order: stroke fill;
+  stroke: var(--surface, #111716);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.model:focus {
+  outline: none;
+}
+
+.model:focus .name {
+  text-decoration: underline;
+}
+
+.reasoning-line {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.dimmed {
+  opacity: 0.14;
+}
+
+.model.dimmed {
+  opacity: 1;
+}
+
+.model.dimmed > circle,
+.model.dimmed > path,
+.model.dimmed > rect {
+  opacity: 0.14;
+}
+
+.model.dimmed .name {
+  opacity: 0.34;
+}
+
+.model.dimmed .level,
+.model.dimmed .effort {
+  opacity: 0.24;
+}
+
+.reasoning-line.selected {
+  stroke-width: 5;
+  stroke-opacity: 1;
+  filter: drop-shadow(0 0 2px var(--foreground));
+}
+
+.selection-halo {
+  display: none;
+  pointer-events: none;
+}
+
+.model.selected .selection-halo {
+  display: initial;
+}
+
+.model.selected .name,
+.model.selected .level {
+  fill: var(--foreground);
+}
+
+.model.selected .name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.leader-halo {
+  pointer-events: none;
+  stroke: var(--surface, #111716);
+  stroke-width: 3.2;
+  stroke-opacity: 0.88;
+  fill: none;
+}
+
+.leader-line {
+  pointer-events: none;
+  fill: none;
+  stroke-width: 1.4;
+  stroke-opacity: 0.85;
+}
+
+.leader-dot {
+  pointer-events: none;
+}
+
+.selection-line {
+  margin: 0.5rem 0 0;
+  min-height: 1.2rem;
+  font-size: 0.8rem;
+}
+
+.table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.65rem;
+}
+
+.takeaway {
+  margin: 0.5rem 0 0.7rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--foreground);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table.plans {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.plans th,
+.plans td {
+  padding: 0.46rem 0.55rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.plans th {
+  font-weight: 600;
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+}
+
+.plans td.n,
+.plans th.n {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.plans tr.pick {
+  cursor: pointer;
+}
+
+.plans tr.pick:hover td {
+  background: var(--secondary);
+}
+
+.plans tr.on td:first-child {
+  box-shadow: inset 3px 0 var(--primary);
+}
+
+.plans tr.on td {
+  background: rgba(47, 177, 114, 0.06);
+}
+
+.plans tr.grp td {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  border-bottom: none;
+  padding-top: 0.85rem;
+  padding-bottom: 0.25rem;
+}
+
+.plans .sub {
+  display: block;
+  font-size: 0.73rem;
+  color: var(--muted-foreground);
+}
+
+.caveats-card {
+  font-size: 0.82rem;
+}
+
+.caveats-card summary {
+  cursor: pointer;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
+.caveats-card p {
+  margin: 0.65rem 0 0;
+  line-height: 1.5;
+}
+
+.source-links a {
+  color: var(--foreground);
+  text-decoration-color: var(--primary);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .pareto-main {
+    width: min(100% - 1.25rem, 1080px);
+    padding: 1.25rem 0 3rem;
+  }
+
+  .release-bar,
+  .chart-card,
+  .table-card,
+  .caveats-card {
+    padding: 0.8rem 0.85rem;
+  }
+
+  table.plans {
+    font-size: 0.75rem;
+  }
+
+  .plans th,
+  .plans td {
+    padding: 0.36rem 0.32rem;
+  }
+}
