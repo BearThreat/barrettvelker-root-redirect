@@ -19,7 +19,7 @@
     <meta property="og:title" content="AI Model Pareto Frontier — Effective Subscription Cost vs Capability" />
     <meta
       property="og:description"
-      content="Compare AI reasoning models on effective subscription USD/task across $20, $100 (5×), and $200 (20×) plans, with a versioned release timeline linked to lab announcements."
+      content="Compare AI reasoning models on effective subscription USD/task across USD 20, USD 100, and USD 200 plans, with a versioned release timeline linked to lab announcements."
     />
     <meta property="og:url" content="https://barrettvelker.com/pareto/" />
     <meta property="og:image" content="https://barrettvelker.com/assets/x-profile-avatar.jpg" />
@@ -47,6 +47,8 @@
     <link rel="stylesheet" href="../styles.css" />
     <link rel="stylesheet" href="./pareto.css" />
     <script defer src="./label-layout.js"></script>
+    <link rel="stylesheet" href="./lens.css" />
+    <script defer src="./lens.js"></script>
     <script defer src="./app.js"></script>
   </head>
   <body class="home-page pareto-page">
@@ -64,14 +66,23 @@
 
     <main class="pareto-main">
       <section class="pareto-hero">
-        <p class="eyebrow">Live Subscription Benchmark · Effective USD/Task</p>
         <h1>AI Model Pareto Frontier</h1>
-        <p class="pareto-lede">
-          Capability (<a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis Intelligence Index</a>)
-          versus estimated effective subscription cost per benchmark task. Defaults to the <strong>$200 (20×)</strong> plans — switch to
-          <strong>$100 (5×)</strong>, the <strong>$20 roll-up</strong>, or individual tiers (including higher tiers like Pro 500), and step back
-          through previous release snapshots.
-        </p>
+        <div id="theme" role="group" aria-label="Appearance"></div>
+      </section>
+
+      <section class="chart-card" aria-label="Pareto frontier chart">
+        <div class="chart-head">
+          <div>
+            <div id="benchmark" class="muted meta-line"></div>
+          </div>
+          <div class="toolbar-actions">
+            <div id="presets" class="presets" role="group" aria-label="Plan tier presets"></div>
+            <button type="button" id="copyLinkBtn" class="chip-btn">Copy link</button>
+          </div>
+        </div>
+        <p id="statusMsg" class="status-msg" role="status" hidden></p>
+        <svg id="plot" role="img" aria-label="Effective subscription cost versus capability, with connected reasoning levels for each model and plan"></svg>
+        <p id="selection" class="muted selection-line" aria-live="polite"></p>
       </section>
 
       <section class="release-bar" aria-label="Release timeline and announcement">
@@ -95,22 +106,6 @@
           </div>
           <div id="snapshotChips" class="snapshot-chips" role="group" aria-label="Saved release snapshots"></div>
         </div>
-      </section>
-
-      <section class="chart-card" aria-label="Pareto frontier chart">
-        <div class="chart-head">
-          <div>
-            <strong>Useful capability versus effective plan cost</strong>
-            <div id="benchmark" class="muted meta-line"></div>
-          </div>
-          <div class="toolbar-actions">
-            <div id="presets" class="presets" role="group" aria-label="Plan tier presets"></div>
-            <button type="button" id="copyLinkBtn" class="chip-btn">Copy link</button>
-          </div>
-        </div>
-        <p id="statusMsg" class="status-msg" role="status" hidden></p>
-        <svg id="plot" role="img" aria-label="Effective subscription cost versus capability, with connected reasoning levels for each model and plan"></svg>
-        <p id="selection" class="muted selection-line" aria-live="polite"></p>
       </section>
 
       <section class="table-card" aria-label="Subscription plan tradeoffs">
@@ -137,8 +132,8 @@
       <details class="caveats-card">
         <summary>Legend, methodology, sources, and caveats</summary>
         <p class="muted">
-          Color = model + route · ◆ pinned frontier reference · hollow marker = external subscription estimate · horizontal whiskers = sensitivity range (not statistical CI) · dashed line = central-estimate Pareto frontier. Each curve name attaches directly to its clearest crossing-free effort point with a colored bar and short leader; tap any curve to inspect all its reasoning levels and same-provider generation peers, and tap the background to reset. Tasks/month = monthly plan fee ÷ effective USD/task at that one model and effort; models share one subscription pool (not additive), and 5-hour rate caps can bind. Full utilization assumed.
-        </p>
+          The staircase marks the best score available at each budget. Filled points are on the frontier. Colored lines follow the effort order. A higher effort can cost less or score lower. Pick a model for exact values. Steps hides comparison curves, Curves removes the staircase, Dots shows the price distribution, and Original restores the full labeled chart with sensitivity whiskers. Estimates assume full use. Tasks per month divide the fee by the price at a single effort. Shared pools and session limits can reduce usable capacity.</p>
+<p class="muted">The Dec 11 audit uses <a href="https://claude.com/pricing">10× Pro weekly capacity for Claude Ultra</a>. The cost estimate transfers the weekly value of Opus-heavy coding sessions to AA tasks. <a href="https://wokey.ai/claude-max-limits">Wokey</a> and <a href="https://github.com/phuryn/experiments/tree/main/subscription-multipliers/02-claude-max">Huryn</a> measured different workloads. The Opus switch compares an Opus-heavy meter sample with the <a href="https://github.com/adamholter/priors/blob/main/src/data/subscription.ts">Priors</a> Dec 10 token mix. OpenAI tier ratios are scenarios, with Pro 100 modeled at half the Pro 200 allowance. The Google Neon estimate uses <a href="https://github.com/Fei-Craft/real-api-pricing/blob/main/data/adopted.csv">per-tier measurements</a>. Earlier snapshots keep their previous assumptions.</p>
         <p id="freshness" class="muted"></p>
         <p id="gaps" class="muted"></p>
         <p class="source-links">

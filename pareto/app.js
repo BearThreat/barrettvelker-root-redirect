@@ -6,9 +6,9 @@
   const lightShift = [0, 0.05, -0.04];
 
   const PRESETS = [
-    { id: '200', label: '$200 plans (20×)', set: { openai: 'pro20', anthropic: 'max20', google: 'ultra20', go: 'plus', muse: 'maximum' } },
-    { id: '100', label: '$100 plans (5×)', set: { openai: 'pro5', anthropic: 'max5', google: 'ultra5', go: 'plus', muse: 'power' } },
-    { id: '20', label: '$20 roll-up', set: { openai: 'plus', anthropic: 'pro', google: 'pro', go: 'go', muse: 'high' } },
+    { id: '200', label: 'USD 200', set: { openai: 'pro20', anthropic: 'max20', google: 'ultra20', go: 'plus', muse: 'maximum' } },
+    { id: '100', label: 'USD 100', set: { openai: 'pro5', anthropic: 'max5', google: 'ultra5', go: 'plus', muse: 'power' } },
+    { id: '20', label: 'USD 20', set: { openai: 'plus', anthropic: 'pro', google: 'pro', go: 'go', muse: 'high' } },
   ];
 
   let indexData = null;
@@ -20,6 +20,7 @@
   let publicPlanModels = new Set();
   let stablePalette = new Map();
   let drawnWidth = 0;
+  const lens = frontierLens(svg,()=>draw(),new URLSearchParams(location.search));
   const fitCache = new Map();
   const snapshotCache = new Map();
 
@@ -111,6 +112,7 @@
       params.set('muse', state.muse);
     }
     if (active) params.set('focus', active);
+    lens.write(params);
     const qs = params.toString();
     const url = location.pathname + (qs ? '?' + qs : '') + location.hash;
     if (url === location.pathname + location.search + location.hash) return;
@@ -124,6 +126,7 @@
 
   function readQueryIntoState() {
     const params = new URLSearchParams(location.search);
+    lens.read(params);
     const presetParam = params.get('preset');
     const presetObj = PRESETS.find(p => p.id === presetParam) || PRESETS[0];
     Object.assign(state, presetObj.set);
@@ -165,7 +168,7 @@
     ];
     rows.push(...selected.map(r => ({
       ...r,
-      c: r.effective / util,
+      c: lens.cost(r) / util,
       cLow: r.cost_low / util,
       cHigh: r.cost_high / util,
       reference: r.standard,
@@ -176,6 +179,8 @@
   function capacityText(r) {
     if (!(r.c > 0)) return '';
     const feeVal = r.plan_fee_monthly_usd || (r.route === 'opencode-go' ? (state.go === 'plus' ? 40 : 10) : 0);
+    if (r.priors_effective && lens.cost(r) === r.priors_effective)
+      return ' · Priors mix ≈' + (feeVal / r.c).toFixed(1) + ' tasks/month for this effort alone';
     const pool = r.pool_monthly_meter_usd || (r.route === 'opencode-go' ? (state.go === 'plus' ? r.go_plus_allowance : r.go_allowance) : 0);
     return feeVal > 0
       ? ' · capacity ≈' + (feeVal / r.c).toFixed(1) + ' tasks/month for this effort alone' +
@@ -266,13 +271,19 @@
     syncUrl(false);
   }
 
-  function focusSeries(key) {
-    active = active === key ? null : key;
+  function focusSeries(key, keep = false) {
+    active = active === key && !keep ? null : key;
     draw();
   }
 
   function draw(growth, detail) {
     if (!data) return;
+    const options=priced();
+    if(active && lens.mode!=='classic' && !options.some(r=>seriesKey(r)===active))active=null;
+    if(lens.paint({all:options,frontier,order,active,focus:focusSeries,personal:false,archive:{snapshot:activeSnapshotId,preset:currentPresetId()},
+      unknown:pickSet().keptUnpriced.map(k=>k.rows[0].full_name||k.fam),
+      context:()=>{document.querySelector('#selection').textContent='';planTable();syncUrl(false);}}))return;
+
     const set = pickSet();
     const W = Math.round(svg.clientWidth) || 720;
     const fitKey = activeSnapshotId + ':' + W + ':' + new Set(set.rows.map(seriesKey)).size + ':' + (active || '');
@@ -490,7 +501,7 @@
     };
 
     const keptNames = set.keptUnpriced.map(x => (data.families.find(f => f.id === x.fam)?.full_name || x.fam) + ' (' + x.reason + ')');
-    document.querySelector('#gaps').textContent = `Unpriced filter: keeps unpriced models ≥ AA ${(set.top - 5).toFixed(1)} (within 5 of chart top) or major subscription models ≥ AA ${set.bar} (kept: ${keptNames.length ? keptNames.join(', ') : 'none'}; omitted ${set.droppedUnpriced.length} lower-score unpriced models from overview; generation peers still expand on curve tap). Right lane encodes quality only and does not participate in the frontier. Google: dated Huryn/telemetry estimates across Pro ($20), Ultra 5× ($100), and Ultra 20× ($200). Muse: Spark-derived scenario in standard private mode. Alternatives share pools, are not additive, and 5-hour caps can bind.`;
+    document.querySelector('#gaps').textContent = `Unpriced filter: keeps unpriced models ≥ AA ${(set.top - 5).toFixed(1)} (within 5 of chart top) or major subscription models ≥ AA ${set.bar} (kept: ${keptNames.length ? keptNames.join(', ') : 'none'}; omitted ${set.droppedUnpriced.length} lower-score unpriced models from overview; generation peers still expand on curve tap). Right lane encodes quality only and does not participate in the frontier. Google: dated Huryn/telemetry estimates across Pro ($20), Ultra 5× ($100), and Ultra 20× (USD 200). Muse: Spark-derived scenario in standard private mode. Alternatives share pools, are not additive, and 5-hour caps can bind.`;
     applyFocus();
   }
 
@@ -521,18 +532,18 @@
       out.push({
         group: 'OpenAI (ChatGPT / Codex)',
         label: plan[2].replace(/ · USD.*$/, ''),
-        rows: (est.openai?.[key] || []).map(r => ({ ...r, c: r.effective })),
+        rows: (est.openai?.[key] || []).map(r => ({ ...r, c: lens.cost(r) })),
         fee: plan[0],
         pick: () => { state.openai = key; },
         on: state.openai === key,
-        note: key === 'pro500' ? 'higher tier (~25×+ & Ultrafast)' : '',
+        note: key === 'pro500' ? 'higher tier · estimated' : '',
       });
     }
     for (const [key, plan] of Object.entries(est.anthropic_plans || {})) {
       out.push({
         group: 'Anthropic (Claude)',
         label: plan[2].replace(/ · USD.*$/, ''),
-        rows: (est.anthropic?.[key] || []).map(r => ({ ...r, c: r.effective })),
+        rows: (est.anthropic?.[key] || []).map(r => ({ ...r, c: lens.cost(r) })),
         fee: plan[0],
         pick: () => { state.anthropic = key; },
         on: state.anthropic === key,
@@ -542,7 +553,7 @@
       out.push({
         group: 'Google (Antigravity)',
         label: plan[2].replace(/ · USD.*$/, ''),
-        rows: (est.google?.[key] || []).map(r => ({ ...r, c: r.effective })),
+        rows: (est.google?.[key] || []).map(r => ({ ...r, c: lens.cost(r) })),
         fee: plan[0],
         pick: () => { state.google = key; },
         on: state.google === key,
@@ -562,11 +573,11 @@
       out.push({
         group: 'Muse (hypothetical, private mode)',
         label: key[0].toUpperCase() + key.slice(1),
-        rows: (est.muse?.[key + '-standard'] || []).map(r => ({ ...r, c: r.effective })),
+        rows: (est.muse?.[key + '-standard'] || []).map(r => ({ ...r, c: lens.cost(r) })),
         fee: est.muse_plans[key][0],
         pick: () => { state.muse = key; },
         on: state.muse === key,
-        contrib: best((est.muse?.[key + '-contributor'] || []).map(r => ({ ...r, c: r.effective }))),
+        contrib: best((est.muse?.[key + '-contributor'] || []).map(r => ({ ...r, c: lens.cost(r) }))),
       });
     }
     return out.filter(o => o.rows.length);
@@ -669,7 +680,7 @@
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       a.className = 'ext-pill';
-      a.textContent = meta.tweet_url ? 'Official announcement ↗' : 'Benchmark source ↗';
+      a.textContent = meta.lab==='Plan pricing' ? 'Official pricing ↗' : meta.tweet_url ? 'Official announcement ↗' : 'Benchmark source ↗';
       links.append(a);
     }
 
@@ -700,7 +711,9 @@
     return resp.json();
   }
 
-  async function loadSnapshot(id, pushHistory = false) {
+  let requestNumber = 0;
+  async function loadSnapshot(id, pushHistory = false, restore = false) {
+    const request = ++requestNumber;
     const snaps = indexData.snapshots || [];
     const meta = snaps.find(s => s.id === id) || snaps.find(s => s.id === indexData.latest) || snaps[0];
     if (!meta) {
@@ -714,10 +727,12 @@
         payload = await fetchJson('./snapshots/' + meta.file);
         snapshotCache.set(meta.id, payload);
       } catch (err) {
+        if(request!==requestNumber)return;
         showStatus('Could not load snapshot ' + meta.id + ': ' + err.message);
         return;
       }
     }
+    if(request!==requestNumber)return;
     activeSnapshotId = meta.id;
     data = payload;
     core = (data.families || []).filter(f => f.standard).map(f => f.id);
@@ -725,12 +740,13 @@
     publicPlanModels = new Set(data.public_plan_models || []);
     rebuildPalette();
 
-    document.querySelector('#benchmark').textContent = `${data.benchmark} · estimated subscription USD/task · log cost axis · scores are not human IQ`;
+    document.querySelector('#benchmark').textContent = `${data.benchmark.replace(' Intelligence Index','')} · full plan use`;
     document.querySelector('#freshness').textContent = `Snapshot captured: ${data.checked_at || meta.date} · benchmark snapshot: ${data.measurement_snapshot_at || meta.date} · quota evidence dated ${data.subscription_estimates?.evidence_date || '2026-11'}.`;
 
+    if(restore)readQueryIntoState();
     renderReleaseBar(meta);
-    syncUrl(pushHistory);
     window.paretoState = { snapshot: activeSnapshotId, state, index: indexData };
+    syncUrl(pushHistory);
     draw();
   }
 
@@ -743,9 +759,7 @@
     }
     const params = new URLSearchParams(location.search);
     const requestedSnap = params.get('snapshot') || indexData.latest;
-    await loadSnapshot(requestedSnap, false);
-    readQueryIntoState();
-    draw();
+    await loadSnapshot(requestedSnap, false, true);
 
     document.querySelector('#olderBtn').addEventListener('click', () => {
       const snaps = indexData.snapshots || [];
@@ -781,15 +795,7 @@
     window.addEventListener('popstate', () => {
       const p = new URLSearchParams(location.search);
       const target = p.get('snapshot') || indexData.latest;
-      if (target !== activeSnapshotId) {
-        loadSnapshot(target, false).then(() => {
-          readQueryIntoState();
-          draw();
-        });
-      } else {
-        readQueryIntoState();
-        draw();
-      }
+      loadSnapshot(target,false,true);
     });
     new ResizeObserver(() => requestAnimationFrame(() => {
       const w = Math.round(svg.clientWidth);
