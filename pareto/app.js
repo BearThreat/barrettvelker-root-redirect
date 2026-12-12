@@ -527,131 +527,13 @@
     }
   }
 
-  function planOptions() {
-    const all = data.rows.filter(r => r.effective > 0);
-    const est = data.subscription_estimates || {};
-    const out = [];
-    for (const [key, plan] of Object.entries(est.openai_plans || {})) {
-      out.push({
-        group: 'OpenAI (ChatGPT / Codex)',
-        label: plan[2].replace(/ · USD.*$/, ''),
-        rows: (est.openai?.[key] || []).map(r => ({ ...r, c: lens.cost(r) })),
-        fee: plan[0],
-        pick: () => { state.openai = key; },
-        on: state.openai === key,
-        note: key === 'pro500' ? 'higher tier · estimated' : '',
-      });
-    }
-    for (const [key, plan] of Object.entries(est.anthropic_plans || {})) {
-      out.push({
-        group: 'Anthropic (Claude)',
-        label: plan[2].replace(/ · USD.*$/, ''),
-        rows: (est.anthropic?.[key] || []).map(r => ({ ...r, c: lens.cost(r) })),
-        fee: plan[0],
-        pick: () => { state.anthropic = key; },
-        on: state.anthropic === key,
-      });
-    }
-    for (const [key, plan] of Object.entries(est.google_plans || {})) {
-      out.push({
-        group: 'Google (Antigravity)',
-        label: plan[2].replace(/ · USD.*$/, ''),
-        rows: (est.google?.[key] || []).map(r => ({ ...r, c: lens.cost(r) })),
-        fee: plan[0],
-        pick: () => { state.google = key; },
-        on: state.google === key,
-      });
-    }
-    for (const [key, v] of [['go', [10, 'Go']], ['plus', [40, 'Go Plus']]]) {
-      out.push({
-        group: 'OpenCode Go',
-        label: v[1],
-        rows: all.filter(r => r.route === 'opencode-go').map(r => ({ ...r, c: r.go_task_usd * v[0] / (key === 'plus' ? r.go_plus_allowance : r.go_allowance) })),
-        fee: v[0],
-        pick: () => { state.go = key; },
-        on: state.go === key,
-      });
-    }
-    for (const key of Object.keys(est.muse_plans || {})) {
-      out.push({
-        group: 'Muse (hypothetical, private mode)',
-        label: key[0].toUpperCase() + key.slice(1),
-        rows: (est.muse?.[key + '-standard'] || []).map(r => ({ ...r, c: lens.cost(r) })),
-        fee: est.muse_plans[key][0],
-        pick: () => { state.muse = key; },
-        on: state.muse === key,
-        contrib: best((est.muse?.[key + '-contributor'] || []).map(r => ({ ...r, c: lens.cost(r) }))),
-      });
-    }
-    return out.filter(o => o.rows.length);
+  function planOptions(){
+    return priceOptions(data, state, lens.cost, null);
   }
-
-  const fmtTasks = n => (n >= 100 ? String(Math.round(n / 10) * 10) : n.toFixed(0));
-  const cellLine = (o, r) => (r ? 'USD ' + usd(r.c) + '/task · ≈' + fmtTasks(o.fee / r.c) + '/mo' : '');
-
-  function planTable() {
+  function planTable(){
     renderPresets();
-    let opts = planOptions();
-    if (!opts.length) return;
-    const top = Math.max(...opts.flatMap(o => o.rows.map(r => r.score)));
-    const bar = Math.floor((top - 10) / 5) * 5;
-    opts = opts.map(o => {
-      const ceiling = best([...o.rows]);
-      const ok = o.rows.filter(r => r.score >= bar).sort((a, b) => a.c - b.c || b.score - a.score);
-      return { ...o, ceiling, cheap: ok[0], usd: o.fee };
-    });
-    document.querySelector('#barHead').textContent = 'Cheapest AA ≥ ' + bar;
-    const body = document.querySelector('#planRows');
-    body.replaceChildren();
-    let group = '';
-    for (const o of opts) {
-      if (o.group !== group) {
-        group = o.group;
-        const tr = body.insertRow();
-        tr.className = 'grp';
-        const td = tr.insertCell();
-        td.colSpan = 4;
-        td.textContent = group;
-      }
-      const tr = body.insertRow();
-      tr.className = 'pick' + (o.on ? ' on' : '');
-      tr.tabIndex = 0;
-      const onSelect = e => {
-        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
-        if (e.type === 'keydown') e.preventDefault();
-        o.pick();
-        draw();
-      };
-      tr.addEventListener('click', onSelect);
-      tr.addEventListener('keydown', onSelect);
-
-      const fmtName = r => (r.full_name || r.name) + ' ' + r.effort + ' · ' + Math.round(r.score);
-      const cells = [
-        [o.label, o.note],
-        ['USD ' + (o.usd < 10 ? o.usd.toFixed(2) : Math.round(o.usd))],
-        [fmtName(o.ceiling), cellLine(o, o.ceiling)],
-        [o.cheap ? fmtName(o.cheap) : '—', o.cheap ? cellLine(o, o.cheap) + (o.contrib ? ' · contributor mode USD ' + usd(o.contrib.c) + '/task' : '') : 'no model reaches the bar'],
-      ];
-      cells.forEach(([t, sub], i) => {
-        const td = tr.insertCell();
-        if (i === 1) td.className = 'n';
-        td.textContent = t;
-        if (sub) {
-          const span = document.createElement('span');
-          span.className = 'sub';
-          span.textContent = sub;
-          td.append(span);
-        }
-      });
-    }
-    const labelOf = o => o.group.split(' ')[0] + ' ' + o.label;
-    const able = opts.filter(o => o.cheap);
-    const cheap = able.reduce((a, b) => (a.cheap.c <= b.cheap.c ? a : b));
-    const cap = able.reduce((a, b) => (a.usd / a.cheap.c >= b.usd / b.cheap.c ? a : b));
-    const ceil = opts.reduce((a, b) => (b.ceiling.score > a.ceiling.score || (b.ceiling.score === a.ceiling.score && b.ceiling.c < a.ceiling.c) ? b : a));
-    document.querySelector('#takeaway').textContent = `At AA ≥ ${bar}: cheapest task is ${labelOf(cheap)} (${cheap.cheap.full_name || cheap.cheap.name} ${cheap.cheap.effort}, USD ${usd(cheap.cheap.c)}); most monthly capacity is ${labelOf(cap)} (≈${fmtTasks(cap.usd / cap.cheap.c)} tasks for USD ${Math.round(cap.usd)}). Highest ceiling: ${labelOf(ceil)} (${ceil.ceiling.full_name || ceil.ceiling.name}, AA ${Math.round(ceil.ceiling.score)}).`;
+    lens.pricing.update(planOptions(),data,active);
   }
-
   function renderReleaseBar(meta) {
     const snaps = indexData.snapshots || [];
     const idx = snaps.findIndex(s => s.id === meta.id);
@@ -661,9 +543,7 @@
     badge.textContent = isLatest ? 'Latest' : 'Archive snapshot';
     badge.className = 'badge ' + (isLatest ? 'badge-latest' : 'badge-archive');
 
-    document.querySelector('#releaseDate').textContent = meta.date || '';
     document.querySelector('#releaseLab').textContent = meta.lab || '';
-    document.querySelector('#releaseTitle').textContent = meta.title || meta.id;
     document.querySelector('#releaseSummary').textContent = meta.summary || '';
 
     const links = document.querySelector('#releaseLinks');
@@ -697,14 +577,9 @@
     const chips = document.querySelector('#snapshotChips');
     chips.replaceChildren();
     for (const s of snaps) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'chip-btn' + (s.id === meta.id ? ' on' : '');
-      btn.dataset.snapshot = s.id;
-      btn.textContent = `${s.date} · ${s.title}`;
-      btn.addEventListener('click', () => loadSnapshot(s.id, true));
-      chips.append(btn);
+      chips.add(new Option(s.date + ' · ' + s.title, s.id, false, s.id === meta.id));
     }
+    chips.onchange = () => loadSnapshot(chips.value, true);
   }
 
   async function fetchJson(path) {

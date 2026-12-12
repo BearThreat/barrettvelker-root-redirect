@@ -363,24 +363,6 @@
   font-size: 0.8rem;
 }
 
-.table-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 0.65rem;
-}
-
-.takeaway {
-  margin: 0.5rem 0 0.7rem;
-  font-size: 0.86rem;
-  line-height: 1.45;
-  color: var(--foreground);
-}
-
-.table-wrap {
-  overflow-x: auto;
-}
-
 table.plans {
   border-collapse: collapse;
   width: 100%;

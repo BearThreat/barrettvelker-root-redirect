@@ -58,3 +58,61 @@ body.pareto-page{--plot-paper:var(--surface);background:var(--bg)}
  .view-nav{gap:4px}
  .choices{justify-content:flex-start}
 }
+
+/* Keep a single worked example visible. Open the comparison and evidence independently. */
+#pricing{font:14px/1.5 var(--font-sans);color:var(--foreground);scroll-margin-top:80px;font-variant-numeric:tabular-nums;container-type:inline-size}
+#pricing [hidden],#selection:empty{display:none}
+#pricing button,.point-note .see-price{border:0;background:none;color:var(--primary);font:inherit;cursor:pointer;padding:0;text-align:left}
+#pricing button:hover,.point-note .see-price:hover{text-decoration:underline}
+#pricing .calc-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+#pricing .calc-title strong{font-size:18px;letter-spacing:-.025em}
+#pricing .calc-title button,.point-note .see-price{font-weight:600;font-size:12px}
+#pricing label,#pricing p,#pricing dt{color:var(--muted-foreground);font-size:13px}
+#pricing label{font-weight:550;min-width:0}
+#pricing .calc-fields{display:grid;grid-template-columns:1.4fr 1.2fr .75fr;gap:12px}
+#pricing .calc-fields:has(label:last-child:not([hidden])){grid-template-columns:1.35fr 1fr .75fr .85fr}
+#pricing select,#pricing input[type=number],#snapshotChips{font:500 14px var(--font-sans);background:var(--background);color:var(--foreground);border:1px solid var(--border);border-radius:6px;min-height:40px;padding:6px 8px;max-width:100%}
+#pricing select{display:block;width:100%;margin-top:4px}
+#pricing .cost-answer{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:24px;background:var(--secondary);padding:16px 20px;border-radius:8px}
+#pricing .cost-answer label{flex:1;max-width:290px}
+#pricing output{float:right;color:var(--primary);font-weight:bold}
+#pricing input[type=range]{display:block;width:100%;margin:4px 0 0;min-height:22px;accent-color:var(--primary);cursor:pointer}
+#pricing .equation{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted-foreground);font-size:19px}
+#pricing .equation span{font-size:12px;text-align:center;min-width:90px}
+#pricing b{display:block;font-weight:600;font-size:22px;letter-spacing:-.03em;color:var(--foreground)}
+#pricing #calcPrice{color:var(--primary);font-weight:750}
+#pricing p{margin:10px 0 14px;max-width:90ch}
+#pricing details{padding:0;margin:0;border:0;border-top:1px solid var(--border);background:none}
+#pricing summary{font-weight:600;cursor:pointer;color:var(--primary);padding:12px 0}
+#pricing dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 24px;margin:0}
+#pricing dd{margin:0}
+#pricing #calcLinks{display:flex;flex-wrap:wrap;gap:4px 18px}
+#pricing a{color:var(--primary);text-decoration:underline}
+#pricing table.plans{width:100%;min-width:0;table-layout:fixed;margin:10px 0;border-collapse:collapse}
+#pricing .plans th,#pricing .plans td{white-space:normal;overflow-wrap:anywhere}
+#pricing .plans th:nth-child(2){width:17%}
+#pricing .plans .sub{display:block}
+#pricing .plans tr.on td:first-child{box-shadow:inset 3px 0 var(--primary)}
+#pricing .plans tr.on button{font-weight:bold}
+#pricing .plans button{min-height:32px;padding-left:5px}
+#snapshotChips{margin:8px 0;width:100%;max-width:30rem}
+.release-meta{min-width:0}
+@container (max-width:690px){
+  #pricing .cost-answer{flex-direction:column;align-items:stretch;gap:6px;padding:12px}
+  #pricing .cost-answer label{max-width:none}
+  #pricing .equation{gap:3px}
+  #pricing .equation span{min-width:0;font-size:11px}
+  #pricing b{font-size:clamp(14px,4.7cqw,20px)}
+  #pricing .calc-fields,#pricing .calc-fields:has(label:last-child:not([hidden])){grid-template-columns:1.5fr 1fr;gap:8px}
+  #pricing .calc-fields label:first-child,#pricing #calcModeLabel{grid-column:1/-1}
+  #pricing dl{display:block}
+  #pricing dd{margin:0 0 10px}
+  #pricing .plans thead{display:none}
+  #pricing .plans,#pricing .plans tbody{display:block}
+  #pricing .plans tr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border)}
+  #pricing .plans tr.grp{display:block;background:var(--secondary)}
+  #pricing .plans td{display:block;border:0;padding:6px;font-size:13px}
+  #pricing .plans td.n{text-align:right;align-content:center}
+  #pricing .plans td:nth-child(3)::before,#pricing .plans td:nth-child(4)::before{display:block;color:var(--muted-foreground);font-size:11px;content:'Top score'}
+  #pricing .plans td:nth-child(4)::before{content:'Lowest qualifying cost'}
+}

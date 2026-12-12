@@ -37,6 +37,7 @@ function frontierLens(svg, draw, initialQuery) {
   const modes = {hybrid:'Hybrid', steps:'Steps', curves:'Curves', dots:'Dots', classic:'Original'};
   const $ = id => document.getElementById(id);
   setupAppearance($('theme'));
+  const pricing=priceCalculator($('pricing'),draw);
   const nav = document.createElement('div'), key = document.createElement('div');
   const info = document.createElement('div'), rail = document.createElement('div');
   nav.className='view-nav'; key.className='shape-key'; rail.className='choices'; info.className='point-note';
@@ -171,6 +172,7 @@ function frontierLens(svg, draw, initialQuery) {
       b.title='Compare the Opus meter estimate with the December 10 Priors token mix';
     }
     if(mode==='classic'){
+      pricing.point=null;
       key.textContent='Full comparison · diamonds mark reference models, whiskers show sensitivity. Tap a curve to expand.';
       svg.setAttribute('aria-label','All reference and nearby models with connected efforts');
       return false;
@@ -201,7 +203,7 @@ function frontierLens(svg, draw, initialQuery) {
     const show = r => family(r)===selected || (r.score>=floorVisible &&
       (cloud || winners.has(r) || (mode!=='steps' && important.has(family(r)))));
     const rows=visible.filter(show);
-    if(!rows.length){info.textContent='No comparable prices in this snapshot.';return true}
+    if(!rows.length){pricing.point=null;context();info.textContent='No comparable prices in this snapshot.';return true}
     const costs=rows.map(r=>r.c);
     const min=Math.min(...costs)/1.29, max=Math.max(...costs)*1.32;
     const y0=Math.floor(Math.min(floor,...rows.map(r=>r.score))/5)*5;
@@ -259,20 +261,19 @@ function frontierLens(svg, draw, initialQuery) {
     const inspect=r=>{
       const current=family(r);
       const cheaper=eligible.filter(t=>t.score>=r.score&&t.c<r.c).sort((a,b)=>a.c-b.c)[0];
-      const fee=r.plan_fee_monthly_usd, count=fee?Math.round(fee/r.c):0;
       info.replaceChildren();
       const header=document.createElement('strong');
       header.textContent=(r.full_name||r.name)+' · '+r.effort+' · '+chars[r.route]+'   '+cents(r.c)+'   /   AA '+r.score.toFixed(2);
       info.append(header);
       const detail=document.createElement('div');
-      detail.textContent=(r.inspectionOnly?'Above the High limit. Shown for comparison only. ':winners.has(r)?'On the frontier. ':cheaper?name(cheaper)+' '+cheaper.effort+' reaches AA '+cheaper.score.toFixed(2)+' for '+cents(cheaper.c)+'. ':'Dominated at this price. ')+(count?'≈ '+count.toLocaleString('en-US')+' tasks/month if used alone. ':'')+(r.priors_effective?
-        'Opus estimates at full use · meter '+cents(r.effective)+' / Priors '+cents(r.priors_effective)+'.':'');
+      detail.textContent=(r.inspectionOnly?'Above the High limit. Shown for comparison only. ':winners.has(r)?'On the frontier. ':cheaper?name(cheaper)+' '+cheaper.effort+' reaches AA '+cheaper.score.toFixed(2)+' for '+cents(cheaper.c)+'. ':'Dominated at this price. ');
+      btn(detail,'See price calculation',null,()=>pricing.reveal(r)).className='see-price';
       info.append(detail);
       if(selected===current){
         const strip=document.createElement('div');strip.className='effort-choices';info.append(strip);
         for(const p of groups.get(current)){
           const label=(p.inspectionOnly?'◌ ':winners.has(p)?'● ':'○ ')+p.effort+' '+cents(p.c);
-          const choice=btn(strip,p.effort,r===p,()=>{chosen=p.id;inspect(p)});
+          const choice=btn(strip,p.effort,r===p,()=>{chosen=p.id;inspect(p);pricing.follow(p)});
           choice.title=label;
           choice.setAttribute('aria-label',label+(p.inspectionOnly?', reference only':winners.has(p)?', frontier':', dominated'));
         }
@@ -332,6 +333,7 @@ function frontierLens(svg, draw, initialQuery) {
     const defaultPoint=groups.get(selected)?.find(p=>p.id===chosen) ||
       (selected?peak(groups.get(selected).filter(p=>!p.inspectionOnly)):pathPoints.at(-1));
     inspect(defaultPoint);
+    pricing.point=defaultPoint;
     if(!selected)key.textContent=(step?'─┘ Best score within budget   ':'')+'● Frontier   ○ Other effort'+(cloud?' · All routes':'');
     if(personal)key.title='Enabled Codex, Claude and Google routes excluding restricted models. Original includes all reference routes.';
     context();
@@ -340,5 +342,5 @@ function frontierLens(svg, draw, initialQuery) {
       frontier:line.map(r=>r.id),outOfBounds:shown.filter(p=>p.r.x<0||p.r.y<0||p.r.x+p.r.w>W||p.r.y+p.r.h>H).length,...archive};
     return true;
   }
-  return {paint,cost,read,write,annotate,seriesColor,get mode(){return mode}};
+  return {pricing,paint,cost,read,write,annotate,seriesColor,get mode(){return mode}};
 }

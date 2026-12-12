@@ -48,6 +48,7 @@
     <link rel="stylesheet" href="./pareto.css" />
     <script defer src="./label-layout.js"></script>
     <link rel="stylesheet" href="./lens.css" />
+    <script defer src="./pricing.js"></script>
     <script defer src="./lens.js"></script>
     <script defer src="./app.js"></script>
   </head>
@@ -85,15 +86,16 @@
         <p id="selection" class="muted selection-line" aria-live="polite"></p>
       </section>
 
+      <section id="pricing" class="table-card" aria-label="Plan pricing"></section>
+
       <section class="release-bar" aria-label="Release timeline and announcement">
         <div class="release-top">
           <div class="release-meta">
             <div class="release-badges">
               <span id="releaseBadge" class="badge badge-latest">Latest</span>
-              <span id="releaseDate" class="release-date">Loading…</span>
               <span id="releaseLab" class="badge badge-lab"></span>
             </div>
-            <h2 id="releaseTitle" class="release-title">Loading frontier snapshot…</h2>
+            <select id="snapshotChips" aria-label="Choose a release"></select>
             <p id="releaseSummary" class="release-summary muted"></p>
           </div>
           <div class="release-links" id="releaseLinks"></div>
@@ -104,36 +106,13 @@
             <button type="button" id="newerBtn" class="chip-btn" disabled>Newer →</button>
             <button type="button" id="latestBtn" class="chip-btn chip-accent" hidden>Jump to latest</button>
           </div>
-          <div id="snapshotChips" class="snapshot-chips" role="group" aria-label="Saved release snapshots"></div>
-        </div>
-      </section>
-
-      <section class="table-card" aria-label="Subscription plan tradeoffs">
-        <div class="table-head">
-          <strong>Subscription tradeoffs</strong>
-          <span class="muted meta-line">ceiling = strongest model the plan reaches · bar = cheapest model at or above a shared capability bar · tap any plan row to plot that tier</span>
-        </div>
-        <p id="takeaway" class="takeaway"></p>
-        <div class="table-wrap">
-          <table class="plans">
-            <thead>
-              <tr>
-                <th>Plan</th>
-                <th class="n">USD/mo</th>
-                <th>Ceiling · AA</th>
-                <th id="barHead">Cheapest ≥ bar</th>
-              </tr>
-            </thead>
-            <tbody id="planRows"></tbody>
-          </table>
         </div>
       </section>
 
       <details class="caveats-card">
-        <summary>Legend, methodology, sources, and caveats</summary>
+        <summary>Chart guide and data coverage</summary>
         <p class="muted">
-          The staircase marks the best score available at each budget. Filled points are on the frontier. Colored lines follow the effort order. A higher effort can cost less or score lower. Pick a model for exact values. Steps hides comparison curves, Curves removes the staircase, Dots shows the price distribution, and Original restores the full labeled chart with sensitivity whiskers. Estimates assume full use. Tasks per month divide the fee by the price at a single effort. Shared pools and session limits can reduce usable capacity.</p>
-<p class="muted">The Dec 11 audit uses <a href="https://claude.com/pricing">10× Pro weekly capacity for Claude Ultra</a>. The cost estimate transfers the weekly value of Opus-heavy coding sessions to AA tasks. <a href="https://wokey.ai/claude-max-limits">Wokey</a> and <a href="https://github.com/phuryn/experiments/tree/main/subscription-multipliers/02-claude-max">Huryn</a> measured different workloads. The Opus switch compares an Opus-heavy meter sample with the <a href="https://github.com/adamholter/priors/blob/main/src/data/subscription.ts">Priors</a> Dec 10 token mix. OpenAI tier ratios are scenarios, with Pro 100 modeled at half the Pro 200 allowance. The Google Neon estimate uses <a href="https://github.com/Fei-Craft/real-api-pricing/blob/main/data/adopted.csv">per-tier measurements</a>. Earlier snapshots keep their previous assumptions.</p>
+          AA stands for the Artificial Analysis Intelligence Index. Each step shows the best score available at that price. Filled dots mark those choices. A curve connects reasoning levels for one model. Higher effort can cost less or score lower. Original includes sensitivity ranges and unpriced models.</p>
         <p id="freshness" class="muted"></p>
         <p id="gaps" class="muted"></p>
         <p class="source-links">
