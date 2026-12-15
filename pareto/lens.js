@@ -150,6 +150,7 @@ function frontierLens(svg, draw, initialQuery) {
     if(f.includes('hydrogen'))return 'var(--cyan)';
     if(f.includes('terra'))return 'var(--gold)';
     if(f.includes('6-2-astra'))return 'var(--slate)';
+    if(f.includes('6-2-sol'))return 'var(--sol)';
     if(f.includes('sol'))return 'var(--violet)';
     if(f.includes('neon'))return 'var(--blue)';
     if(f.includes('astra'))return 'var(--ocean)';
@@ -269,18 +270,22 @@ function frontierLens(svg, draw, initialQuery) {
     const main=['gpt-6-3-astra#codex','gemini-4-neon#antigravity','claude-opus-5-5#claudeAgent',
       'claude-fable-5-2#claudeAgent','gpt-6-1-terra#codex'].filter(k=>groups.has(k));
     const selected=groups.has(active)?active:null;
+    const references=new Set(main);
     const otherWinners=[...new Set(line.filter(r=>r.score>=30).map(family))].filter(k=>!main.includes(k));
     for(const k of otherWinners)main.push(k);
-    const important=new Set(main.slice(0,5));
-    if(selected)important.add(selected);
     const W=Math.round(svg.clientWidth)||700, phone=W<520, H=phone?445:476;
     svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.height=H+'px';
     svg.setAttribute('aria-label','Artificial Analysis score by estimated subscription cost per task. '+modes[mode]+' view.');
     const step=mode!=='curves', cloud=mode==='dots';
     const floor=full||!line.some(p=>p.score>=30)?0:30;
     const floorVisible=selected?Math.min(floor,...groups.get(selected).map(r=>r.score)):floor;
+    const winningCounts=new Map();
+    for(const r of line)if(r.score>=floorVisible){
+      const k=family(r);
+      winningCounts.set(k,(winningCounts.get(k)||0)+1);
+    }
     const show = r => family(r)===selected || (r.score>=floorVisible &&
-      (cloud || winners.has(r) || (mode!=='steps' && important.has(family(r)))));
+      (cloud || winners.has(r) || (mode!=='steps' && references.has(family(r)))));
     const rows=visible.filter(show);
     if(!rows.length){pricing.point=null;context();info.textContent='No comparable prices in this snapshot.';return true}
     const costs=rows.map(r=>r.c);
@@ -290,7 +295,7 @@ function frontierLens(svg, draw, initialQuery) {
     const L=32,R=W-20,T=42,B=H-51;
     const x=c=>L+Math.log(c/min)/Math.log(max/min)*(R-L), y=s=>B-(s-y0)/(y1-y0)*(B-T);
     const text=(x,y,t,fill=faint,size=11,anchor='start',weight=500)=>el('text',{x,y,fill,'font-size':size,'text-anchor':anchor,'font-weight':weight},t);
-    const segment=(d,stroke,w,opacity=1)=>el('path',{d,stroke,'stroke-width':w,'stroke-opacity':opacity,fill:'none','stroke-linejoin':'round'});
+    const segment=(d,stroke,w,opacity=1)=>el('path',{d,stroke,'stroke-width':w,'stroke-opacity':opacity,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'});
     const white=paper;
     text(L,18,'AA Intelligence Index ↑',ink,12,'start',650);
     text(R,18,'Lower cost ←',faint,11,'end');
@@ -310,6 +315,7 @@ function frontierLens(svg, draw, initialQuery) {
     const pathPoints=line.filter(show);
     const segs=[],pts=rows.map(d=>({x:x(d.c),y:y(d.score),id:d.id,series:family(d),d}));
     const makeSeg=(series,p,q)=>segs.push({series,x1:p.x,y1:p.y,x2:q.x,y2:q.y});
+    let staircase;
     if(step&&pathPoints.length){
       const p=pathPoints[0];
       let prev={x:x(p.c),y:y(p.score)},path='M'+prev.x+' '+prev.y;
@@ -317,12 +323,10 @@ function frontierLens(svg, draw, initialQuery) {
         const h={x:x(r.c),y:prev.y},v={x:h.x,y:y(r.score)};
         path+='H'+h.x+'V'+v.y;makeSeg('front',prev,h);makeSeg('front',h,v);prev=v;
       }
-      const edge=segment(path,ink,mode==='steps'?2.2:1.8,.84);
-      edge.setAttribute('class','staircase');
-      if(mode!=='steps')edge.setAttribute('stroke-dasharray','5 3');
+      staircase=path;
     }
     for(const [k,g] of groups){
-      if(k!==selected && ((cloud||mode==='steps')||!important.has(k)))continue;
+      if(k!==selected && (cloud||mode==='steps'))continue;
       const points=g.filter(show).map(d=>({x:x(d.c),y:y(d.score),extra:d.inspectionOnly}));
       if(points.length<2)continue;
       const stroke=color(g[0]);
@@ -331,10 +335,20 @@ function frontierLens(svg, draw, initialQuery) {
       if(points.some(p=>p.extra))chunks.push(points.slice(Math.max(0,points.findIndex(p=>p.extra)-1)));
       chunks.forEach((chunk,i)=>{
         if(chunk.length<2)return;
-        const c=segment('M'+chunk.map(p=>p.x+' '+p.y).join('L'),stroke,k===selected?3:2.1,selected&&k!==selected?.17:.65);
+        const c=segment('M'+chunk.map(p=>p.x+' '+p.y).join('L'),stroke,k===selected?3:1.9,selected&&k!==selected?.17:.68);
         if(i)c.setAttribute('stroke-dasharray','2 4');
         c.dataset.series=k;c.classList.add('effort-line');c.onclick=()=>focus(k);
       });
+    }
+    // Draw over model curves, below the markers. The narrow paper border
+    // separates crossings and lets pointer input reach the curves underneath.
+    if(staircase){
+      const halo=segment(staircase,paper,5.6,1);
+      halo.setAttribute('pointer-events','none');
+      halo.setAttribute('aria-hidden','true');
+      const edge=segment(staircase,ink,3.2,1);
+      edge.setAttribute('class','staircase');
+      edge.setAttribute('pointer-events','none');
     }
     // Keep the decision boundary global even when the reader selects a single family.
     const inspect=r=>{
@@ -366,21 +380,41 @@ function frontierLens(svg, draw, initialQuery) {
       e.onpointerenter=()=>{if(!selected)inspect(r)};
       e.onfocus=()=>{if(!selected)inspect(r)};
     }
-    for(const p of [...pts].sort((a,b)=>Number(winners.has(a.d))-Number(winners.has(b.d)))){
+    // At chart scale two distinct winners can land on the same pixel. Leave
+    // the outer ring clickable and draw the selected model on top, without jitter.
+    const layers=p=>p.series===selected?2:winners.has(p.d)?1:0;
+    const ordered=[...pts].sort((a,b)=>layers(a)-layers(b));
+    const coincident=new Map(), pairs=[];
+    const peaks=ordered.filter(p=>winners.has(p.d));
+    for(const [i,p] of peaks.entries()){
+      if(coincident.has(p))continue;
+      const match=peaks.find((q,j)=>j>i && q.series!==p.series && Math.hypot(p.x-q.x,p.y-q.y)<1);
+      if(match){
+        coincident.set(p,'outer');coincident.set(match,'inner');
+        pairs.push([p.d,match.d]);
+      }
+    }
+    for(const p of ordered){
       const r=p.d,w=winners.has(r), hot=p.series===selected, tint=color(r);
       const g=el('g',{class:'decision-point',role:'button',tabindex:0,
         'aria-label':(r.full_name||r.name)+' '+r.effort+', '+chars[r.route]+', '+cents(r.c)+', AA '+r.score.toFixed(2),
         'data-id':r.id,'data-winner':w,'data-cost':r.c,'data-score':r.score});
       action(g,r);
       const muted=(cloud&&!w&&!hot)||(selected&&!hot&&!w);
-      const radius=hot?6:w?5.4:muted?2.4:4;
+      const pair=coincident.get(p);
+      const radius=pair==='outer'?8:pair==='inner'?4:hot?6:w?5.4:muted?2.4:4;
       p.gap=radius+1.6;
-      el('circle',{cx:p.x,cy:p.y,r:radius+3,fill:'transparent'},null,g);
+      el('circle',{cx:p.x,cy:p.y,r:pair==='inner'?radius:radius+3,fill:'transparent'},null,g);
       el('circle',{cx:p.x,cy:p.y,r:radius,fill:w?tint:muted?faint:white,stroke:w?white:tint,
         'stroke-width':muted?0:2,opacity:muted?.45:1},null,g);
       el('title',{},g.getAttribute('aria-label'),g);
     }
     const labels=selected?[]:(mode==='steps'?[...new Set([...pathPoints].reverse().map(family))]:[...new Set([family(pathPoints.at(-1)),...main])]);
+    if(mode==='hybrid'||mode==='curves'){
+      // Prioritize labels for models that contribute several steps.
+      const weight=k=>Math.max(1,winningCounts.get(k)||0);
+      labels.sort((a,b)=>weight(b)-weight(a));
+    }
     const items=labels.slice(0,phone?5:7).map(k=>{
       let anchors=pts.filter(p=>p.series===k).sort((a,b)=>a.d.score-b.d.score);
       if(!phone && anchors.length>1 && k.includes('opus'))anchors=anchors.slice(-1);
@@ -396,7 +430,11 @@ function frontierLens(svg, draw, initialQuery) {
       if(!out.metrics.labelOverlaps&&!out.metrics.leaderCrossings&&!out.metrics.leaderLabelCrossings&&out.placed.every(Boolean))break;
       items.pop();
     }while(items.length);
-    const shown=(selected||items.length)?out.placed.filter(Boolean):[];
+    const placed=(selected||items.length)?out.placed.filter(Boolean):[];
+    // Avoid interrupting a line with another model's label. Model selectors
+    // remain available below the chart when an overview label cannot fit.
+    const shown=selected?placed:placed.filter(item=>!item.boxForeignHit);
+    if(!shown.length&&placed.length)shown.push(placed[0]);
     if(!selected)for(const {pt,r,leader} of shown){
       const c=color(pt.d),g=el('g',{class:'decision-label'});
       action(g,pt.d);
@@ -413,7 +451,26 @@ function frontierLens(svg, draw, initialQuery) {
       (selected?peak(groups.get(selected).filter(p=>!p.inspectionOnly)):pathPoints.at(-1));
     inspect(defaultPoint);
     pricing.point=defaultPoint;
-    if(!selected)key.textContent=(step?'─┘ Best score within budget   ':'')+'● Frontier   ○ Other effort'+(cloud?' · All routes':'');
+    if(!selected){
+      const legend=document.createElement('div');
+      legend.className='plot-key';
+      const entry=(type,label)=>{
+        const span=document.createElement('span');
+        span.className=type;span.textContent=label;legend.append(span);return span;
+      };
+      if(step)entry('front-key','Best score within budget');
+      if(svg.querySelector('.effort-line'))entry('effort-key','Same model');
+      entry('winner-key','Frontier point');
+      if(pairs.length){
+        const [outer,inner]=pairs[0];
+        const mark=entry('pair-key',pairs.length===1?'Overlap · '+name(outer)+' + '+name(inner):'Overlapping models');
+        mark.style.setProperty('--outer',color(outer));
+        mark.style.setProperty('--inner',color(inner));
+        mark.title=pairs.map(pair=>pair.map(r=>name(r)+' '+r.effort).join(' + ')).join(' / ');
+      }
+      if(rows.some(r=>!winners.has(r)))entry('other-key','Other effort');
+      key.append(legend);
+    }
     if(personal)key.title='Enabled Codex, Claude and Google routes excluding restricted models. Original includes all reference routes.';
     context();
     $('gaps').textContent=unknown.length?'Price unavailable for '+unknown.join(', ')+'. See Original for unpriced scores.':'Only measured scores with positive cost estimates enter the frontier.';
