@@ -220,7 +220,11 @@ function priceCalculator(root,draw){
       }
     }
   }
-  function update(plans,data,active){
+  function update(plans,data,active,includes){
+    const filtered=plans.some(o=>o.all.some(r=>!includes(r)));
+    if(filtered)plans=plans.filter(o=>o.all.some(includes)).map(o=>({...o,
+      all:o.all.filter(includes),rows:o.rows.filter(includes),contributors:o.contributors.filter(includes)}));
+    $('exportCosts').textContent=filtered?'Download selected prices ↓':'Download all prices ↓';
     const missing=plans.filter(o=>!o.all.length);
     $('missing').hidden=!missing.length;
     $('missing').textContent=missing.length?'No comparable price for '+missing.map(o=>title(o)+' ('+usd(o.fee)+'/month)').join(', ')+'.':'';
@@ -228,7 +232,7 @@ function priceCalculator(root,draw){
     for(const child of root.children)if(child!==$('missing'))child.hidden=!options.length;
     if(!options.length){signature=null;return}
     const point=api.point||top(options.filter(o=>o.on).flatMap(o=>o.rows).filter(r=>r.family+'#'+r.route===active));
-    const key=JSON.stringify([options.filter(o=>o.on).map(planId),active,point?.id,point?.c,options.map(o=>o.rows.length)]);
+    const key=JSON.stringify([options.filter(o=>o.on).map(planId),active,point?.id,point?.c,options.map(o=>[planId(o),o.rows.length,...new Set(o.all.map(r=>r.lab))])]);
     if(data===snapshot&&signature===key)return;
     signature=key;
     if(snapshot!==data){
@@ -241,7 +245,7 @@ function priceCalculator(root,draw){
     if(!point||!follow(point)){
       plan.selectedIndex=Math.max(0,options.findIndex(o=>o.on));mode.selectedIndex=0;choose(top(selected().rows));
     }
-    $('compareTitle').textContent='Compare all '+options.length+' plans';
+    $('compareTitle').textContent=(filtered?'Compare ':'Compare all ')+options.length+(options.length===1?' plan':' plans');
     compare();
   }
   function download(){

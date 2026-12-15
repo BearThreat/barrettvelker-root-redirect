@@ -116,3 +116,21 @@ body.pareto-page{--plot-paper:var(--surface);background:var(--bg)}
   #pricing .plans td:nth-child(3)::before,#pricing .plans td:nth-child(4)::before{display:block;color:var(--muted-foreground);font-size:11px;content:'Top score'}
   #pricing .plans td:nth-child(4)::before{content:'Lowest qualifying cost'}
 }
+
+.lab-filter:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 2px}
+.lab-filter span{display:inline-flex}
+.lab-filter:not(.expanded) .lab-actions{order:1}
+.lab-filter .lab-actions{flex-wrap:wrap}
+.lab-filter:not(.expanded) :is(.lab-extra:not(.pinned),[data-only]){display:none}
+.lab-filter button{font:550 12px var(--font-sans);padding:6px 9px;min-height:34px;cursor:pointer;letter-spacing:0;border:1px solid var(--border);border-radius:7px;background:transparent;color:var(--muted-foreground)}
+.lab-filter [data-lab]::before{content:'✓';display:inline-block;margin-right:5px;visibility:hidden}
+.lab-filter [aria-pressed=true]::before{visibility:visible}
+.lab-filter [aria-pressed=true]{background:var(--secondary);color:var(--foreground)}
+.lab-filter.expanded [data-lab]{border-radius:7px 0 0 7px}
+.lab-filter [data-only]{border-radius:0 7px 7px 0;border-left:0}
+.lab-filter :is(.lab-reset,.lab-more){border-color:transparent;color:var(--primary)}
+.lab-filter .lab-reset:disabled{color:var(--muted-foreground)}
+.lab-filter button:disabled{cursor:default}
+.lab-filter button:enabled:hover{border-color:var(--primary);color:var(--primary)}
+.lab-filter button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media(pointer:coarse){.lab-filter button{min-height:40px}}

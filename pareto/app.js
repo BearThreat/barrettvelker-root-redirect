@@ -142,7 +142,7 @@
     active = focusParam || null;
   }
 
-  function priced() {
+  function priced(filtered=true) {
     const util = +state.util;
     const estimates = data.subscription_estimates || {};
     const hasOpenAI = Boolean(estimates.openai?.[state.openai]?.length);
@@ -169,7 +169,7 @@
       cHigh: r.cost_high / util,
       reference: r.standard,
     })));
-    return rows;
+    return filtered?rows.filter(lens.includes):rows;
   }
 
   function capacityText(r) {
@@ -231,7 +231,7 @@
     const pricedRows = dedup([...all.filter(r => families.has(r.family) || isCore(r) || peers.has(r.family) || /^(gemini|muse)-/.test(r.family)), ...references]);
     const unpricedByFam = new Map();
     for (const r of data.rows) {
-      if (r.effective || all.some(p => p.family === r.family && p.effort === r.effort)) continue;
+      if (!lens.includes(r) || r.effective || all.some(p => p.family === r.family && p.effort === r.effort)) continue;
       if (!unpricedByFam.has(r.family)) unpricedByFam.set(r.family, []);
       unpricedByFam.get(r.family).push(r);
     }
@@ -274,8 +274,11 @@
 
   function draw(growth, detail) {
     if (!data) return;
-    const options=priced();
-    if(active && lens.mode!=='classic' && !options.some(r=>seriesKey(r)===active))active=null;
+    const raw=priced(false);
+    lens.prepareLabs(planOptions(),raw);
+    const options=raw.filter(lens.includes);
+    if(active && !options.some(r=>seriesKey(r)===active) &&
+       !(lens.mode==='classic' && data.rows.some(r=>r.family+'#unpriced'===active && lens.includes(r))))active=null;
     if(lens.paint({all:options,frontier,order,active,focus:focusSeries,personal:false,archive:{snapshot:activeSnapshotId,preset:currentPresetId()},
       unknown:pickSet().keptUnpriced.map(k=>k.rows[0].full_name||k.fam),
       context:()=>{document.querySelector('#selection').textContent='';planTable();syncUrl(false);}}))return;
@@ -532,7 +535,7 @@
   }
   function planTable(){
     renderPresets();
-    lens.pricing.update(planOptions(),data,active);
+    lens.pricing.update(planOptions(),data,active,lens.includes);
   }
   function renderReleaseBar(meta) {
     const snaps = indexData.snapshots || [];

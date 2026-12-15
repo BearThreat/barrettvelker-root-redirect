@@ -52,8 +52,78 @@ function frontierLens(svg, draw, initialQuery) {
     parent.append(b);
     return b;
   };
-  let mode, full, priors, chosen;
+  // Model creators can span several subscriptions. Discover them from priced rows,
+  // before applying the selected tier, personal effort cap or frontier calculation.
+  const labs=document.createElement('div');
+  labs.className='lab-filter';
+  labs.setAttribute('role','group');
+  labs.setAttribute('aria-label','Model labs');
+  nav.before(labs);
+  const names={openai:'OpenAI',anthropic:'Anthropic',google:'Google',meta:'Meta',alibaba:'Alibaba',
+    deepseek:'DeepSeek',kimi:'Moonshot (Kimi)',minimax:'MiniMax',stepfun:'StepFun',tencent:'Tencent',
+    xai:'xAI',xiaomi:'Xiaomi',zai:'Z.ai'};
+  let mode, full, priors, chosen, selectedLabs, labIds=[], expanded=false;
+  const includes=r=>!selectedLabs||selectedLabs.has(r.lab);
+  function setLabs(ids){
+    selectedLabs=ids.size&&ids.size<labIds.length?ids:null;
+    draw();
+  }
+  function prepareLabs(plans,rows){
+    const available=new Set(rows.map(r=>r.lab));
+    for(const plan of plans)for(const r of plan.all)available.add(r.lab);
+    const primary=['openai','anthropic','google'];
+    const ids=[...primary.filter(id=>available.has(id)),...[...available].filter(id=>id&&!primary.includes(id)).sort()];
+    if(selectedLabs){
+      selectedLabs=new Set(ids.filter(id=>selectedLabs.has(id)));
+      if(!selectedLabs.size||selectedLabs.size===ids.length)selectedLabs=null;
+    }
+    if(ids.join()!==labIds.join()){
+      labIds=ids;
+      labs.replaceChildren();
+      const insert=id=>{
+        const label=names[id]||id, pair=document.createElement('span');
+        if(!primary.includes(id))pair.className='lab-extra';
+        labs.append(pair);
+        const toggle=btn(pair,label,true,()=>{
+          const next=new Set(selectedLabs||labIds);
+          if(next.has(id))next.delete(id);else next.add(id);
+          setLabs(next);
+        });
+        toggle.dataset.lab=id;
+        const only=btn(pair,'Only',null,()=>setLabs(new Set([id])));
+        only.dataset.only=id;
+        only.setAttribute('aria-label','Only '+label);
+      };
+      ids.filter(id=>primary.includes(id)).forEach(insert);
+      const actions=document.createElement('span');
+      actions.className='lab-actions';labs.append(actions);
+      const more=btn(actions,'',null,()=>{expanded=!expanded;syncLabs()});
+      more.className='lab-more';
+      btn(actions,'All labs',null,()=>setLabs(new Set())).className='lab-reset';
+      ids.filter(id=>!primary.includes(id)).forEach(insert);
+    }
+    syncLabs();
+  }
+  function syncLabs(){
+    labs.hidden=labIds.length<2;
+    if(labs.hidden)return;
+    labs.classList.toggle('expanded',expanded);
+    labs.querySelector('.lab-reset').disabled=!selectedLabs;
+    const more=labs.querySelector('.lab-more');
+    const count=selectedLabs?.size||labIds.length;
+    more.textContent=(expanded?'Fewer labs':'More labs')+' · '+count+'/'+labIds.length;
+    for(const pair of labs.querySelectorAll('.lab-extra')){
+      pair.classList.toggle('pinned',count<=3&&selectedLabs?.has(pair.firstChild.dataset.lab));
+    }
+    more.setAttribute('aria-expanded',String(expanded));
+    for(const b of labs.querySelectorAll('[data-lab]')){
+      const on=!selectedLabs||selectedLabs.has(b.dataset.lab);
+      b.setAttribute('aria-pressed',String(on));
+      b.disabled=on&&selectedLabs?.size===1;
+    }
+  }
   function read(params){
+    selectedLabs=params.has('labs')?new Set(params.get('labs').split(',')):null;
     const v=params.get('view');
     mode=Object.hasOwn(modes,v)?v:'hybrid';
     full=params.get('scores')==='all';
@@ -62,6 +132,7 @@ function frontierLens(svg, draw, initialQuery) {
   }
   read(initialQuery);
   function write(params){
+    if(selectedLabs)params.set('labs',[...selectedLabs].join(','));
     if(mode!=='hybrid')params.set('view',mode);
     if(full)params.set('scores','all');
     if(priors)params.set('opus','priors');
@@ -158,7 +229,15 @@ function frontierLens(svg, draw, initialQuery) {
       b.dataset.view=v;
     }
     const compare=all.some(r=>r.priors_effective);
-    if(!compare)priors=false;
+    if(!compare&&!selectedLabs)priors=false;
+    if(!all.length){
+      svg.replaceChildren();svg.style.height='0px';
+      pricing.point=null;context();
+      info.textContent=personal?'No models from these labs are on My plans. Choose a budget preset or show all labs.':'No comparable prices for this selection.';
+      $('gaps').textContent='';
+      window.chartDiagnostics={mode,points:0,labels:0,frontier:[],...archive};
+      return true;
+    }
     if(mode!=='classic'){
       btn(nav,full?'All scores':'AA 30+',full,()=>{full=!full;draw()}).title='Switch between AA 30+ and all measured scores';
     }
@@ -342,5 +421,5 @@ function frontierLens(svg, draw, initialQuery) {
       frontier:line.map(r=>r.id),outOfBounds:shown.filter(p=>p.r.x<0||p.r.y<0||p.r.x+p.r.w>W||p.r.y+p.r.h>H).length,...archive};
     return true;
   }
-  return {pricing,paint,cost,read,write,annotate,seriesColor,get mode(){return mode}};
+  return {pricing,paint,cost,read,write,annotate,seriesColor,prepareLabs,includes,get mode(){return mode}};
 }
