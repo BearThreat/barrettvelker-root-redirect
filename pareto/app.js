@@ -93,6 +93,7 @@
     return found ? found.id : null;
   }
 
+  let lastChartQuery;
   function syncUrl(pushHistory = false) {
     if (!indexData || !activeSnapshotId) return;
     const params = new URLSearchParams();
@@ -110,7 +111,8 @@
     if (active) params.set('focus', active);
     lens.write(params);
     const qs = params.toString();
-    const url = location.pathname + (qs ? '?' + qs : '') + location.hash;
+    lastChartQuery=qs?'?'+qs:'';
+    const url = location.pathname + lastChartQuery + location.hash;
     if (url === location.pathname + location.search + location.hash) return;
     try {
       if (pushHistory) history.pushState({ snapshot: activeSnapshotId }, '', url);
@@ -516,15 +518,18 @@
     if (!wrap) return;
     wrap.replaceChildren();
     const activePreset = currentPresetId();
-    for (const p of PRESETS) {
+    document.querySelector('#tierTitle').textContent=activePreset?'Monthly tier':'Custom tiers';
+    for (const p of [...PRESETS].reverse()) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.preset = p.id;
       btn.textContent = p.label;
+      btn.setAttribute('aria-pressed', String(activePreset === p.id));
       if (activePreset === p.id) btn.className = 'on';
       btn.addEventListener('click', () => {
         Object.assign(state, p.set);
         draw();
+        wrap.querySelector('.on')?.focus({preventScroll:true});
       });
       wrap.append(btn);
     }
@@ -548,6 +553,7 @@
 
     document.querySelector('#releaseLab').textContent = meta.lab || '';
     document.querySelector('#releaseSummary').textContent = meta.summary || '';
+    document.querySelector('#snapshotChips').setAttribute('aria-label','Choose a dated data snapshot');
 
     const links = document.querySelector('#releaseLinks');
     links.replaceChildren();
@@ -621,7 +627,10 @@
     publicPlanModels = new Set(data.public_plan_models || []);
     rebuildPalette();
 
-    document.querySelector('#benchmark').textContent = `${data.benchmark.replace(' Intelligence Index','')} · full plan use`;
+    const edition=document.querySelector('#editionDate');
+    const date=new Date(meta.date+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+    edition.textContent=(meta.id===indexData.latest?'Data · ':'Archive · ')+date;
+    document.querySelector('#benchmark').textContent = data.benchmark.replace(' Intelligence Index','');
     document.querySelector('#freshness').textContent = `Snapshot captured: ${data.checked_at || meta.date} · benchmark snapshot: ${data.measurement_snapshot_at || meta.date} · quota evidence dated ${data.subscription_estimates?.evidence_date || '2026-11'}.`;
 
     if(restore)readQueryIntoState();
@@ -641,6 +650,20 @@
     const params = new URLSearchParams(location.search);
     const requestedSnap = params.get('snapshot') || indexData.latest;
     await loadSnapshot(requestedSnap, false, true);
+
+    // Restore the destination after the graph and plan rows have their final height.
+    function openSection(){
+      const target=['#compare','#guide','#work','#pricing','#history','#frontier'].includes(location.hash)
+        ? document.getElementById(location.hash.slice(1)) : null;
+      if(!target)return;
+      if(target.matches('details'))target.open=true;
+      target.scrollIntoView({block:'start',behavior:'instant'});
+    }
+    document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',()=>{
+      const target=document.getElementById(link.hash.slice(1));
+      if(target?.matches('details'))target.open=true;
+    }));
+    openSection();
 
     document.querySelector('#olderBtn').addEventListener('click', () => {
       const snaps = indexData.snapshots || [];
@@ -674,9 +697,14 @@
       }
     });
     window.addEventListener('popstate', () => {
+      // An in-page jump must not reload pricing or erase a manually chosen effort.
+      if(activeSnapshotId && location.search===lastChartQuery){
+        openSection();
+        return;
+      }
       const p = new URLSearchParams(location.search);
       const target = p.get('snapshot') || indexData.latest;
-      loadSnapshot(target,false,true);
+      loadSnapshot(target,false,true).then(openSection);
     });
     new ResizeObserver(() => requestAnimationFrame(() => {
       const w = Math.round(svg.clientWidth);

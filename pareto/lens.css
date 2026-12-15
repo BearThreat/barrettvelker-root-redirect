@@ -30,7 +30,6 @@ body.pareto-page{--plot-paper:var(--surface);background:var(--bg)}
 #theme [aria-pressed="true"]{background:var(--foreground);color:var(--background)}
 #theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #theme button:focus-visible,.view-nav button:focus-visible,.choices button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-@media(max-width:480px){.pareto-page .pareto-hero h1{font-size:clamp(16px,5.4vw,22px)}}
 .view-nav,.view-nav>div,.choices,.effort-choices{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .view-nav{border-bottom:1px solid var(--border);padding:8px 0;gap:6px 10px}
 .view-nav>div{margin-right:auto}
@@ -65,7 +64,7 @@ body.pareto-page{--plot-paper:var(--surface);background:var(--bg)}
 #pricing button,.point-note .see-price{border:0;background:none;color:var(--primary);font:inherit;cursor:pointer;padding:0;text-align:left}
 #pricing button:hover,.point-note .see-price:hover{text-decoration:underline}
 #pricing .calc-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
-#pricing .calc-title strong{font-size:18px;letter-spacing:-.025em}
+#pricing .calc-title h2{margin:0;font-size:18px;letter-spacing:-.025em}
 #pricing .calc-title button,.point-note .see-price{font-weight:600;font-size:12px}
 #pricing label,#pricing p,#pricing dt{color:var(--muted-foreground);font-size:13px}
 #pricing label{font-weight:550;min-width:0}
@@ -118,7 +117,7 @@ body.pareto-page{--plot-paper:var(--surface);background:var(--bg)}
 }
 
 .lab-filter:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 2px}
-.lab-filter span{display:inline-flex}
+.lab-filter>span{display:inline-flex}
 .lab-filter:not(.expanded) .lab-actions{order:1}
 .lab-filter .lab-actions{flex-wrap:wrap}
 .lab-filter:not(.expanded) :is(.lab-extra:not(.pinned),[data-only]){display:none}

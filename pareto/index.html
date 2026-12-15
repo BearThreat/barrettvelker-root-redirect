@@ -56,29 +56,34 @@
     <header class="site-header">
       <div class="bar">
         <a class="brand" href="../index.html">Barrett Velker</a>
-        <nav class="nav" aria-label="Primary">
-          <a href="../index.html#work">Work</a>
-          <a href="./" aria-current="page">AI Frontier</a>
-          <a href="https://x.com/Bear_the_AI_guy">X</a>
-          <a href="https://github.com/BearThreat">GitHub</a>
+        <nav class="nav" aria-label="Calculator sections">
+          <a id="chartJump" href="#frontier">Chart</a>
+          <a href="#pricing">Price</a>
+          <a href="#compare">Compare</a>
+          <a href="#guide">Sources</a>
+          <button type="button" id="copyLinkBtn" class="chip-btn">Copy link</button>
         </nav>
+        <div id="theme" role="group" aria-label="Appearance"></div>
       </div>
     </header>
 
-    <main class="pareto-main">
+    <main class="pareto-main" id="frontier">
       <section class="pareto-hero">
-        <h1>AI Model Pareto Frontier</h1>
-        <div id="theme" role="group" aria-label="Appearance"></div>
+        <div>
+          <h1>AI Model Pareto <em>Frontier</em></h1>
+          <p class="pareto-lede">Pick a monthly tier. The steps show the best score at each cost per task.</p>
+        </div>
+        <div class="edition">
+          <a href="#history" id="editionDate"></a>
+          <span id="benchmark"></span>
+        </div>
       </section>
 
       <section class="chart-card" aria-label="Pareto frontier chart">
         <div class="chart-head">
-          <div>
-            <div id="benchmark" class="muted meta-line"></div>
-          </div>
-          <div class="toolbar-actions">
-            <div id="presets" class="presets" role="group" aria-label="Plan tier presets"></div>
-            <button type="button" id="copyLinkBtn" class="chip-btn">Copy link</button>
+          <div class="tier-row">
+            <h2 id="tierTitle">Monthly tier</h2>
+            <div id="presets" class="presets" role="group" aria-labelledby="tierTitle"></div>
           </div>
         </div>
         <p id="statusMsg" class="status-msg" role="status" hidden></p>
@@ -88,7 +93,8 @@
 
       <section id="pricing" class="table-card" aria-label="Plan pricing"></section>
 
-      <section class="release-bar" aria-label="Release timeline and announcement">
+      <section class="release-bar" id="history" aria-labelledby="historyTitle">
+        <h2 id="historyTitle">Data history</h2>
         <div class="release-top">
           <div class="release-meta">
             <div class="release-badges">
@@ -109,18 +115,21 @@
         </div>
       </section>
 
-      <details class="caveats-card">
-        <summary>Chart guide and data coverage</summary>
+      <details class="caveats-card" id="guide">
+        <summary>How to read the chart and check the sources</summary>
         <p class="muted">
-          AA stands for the Artificial Analysis Intelligence Index. Each step shows the best score available at that price. Filled dots mark those choices. A curve connects reasoning levels for one model. Higher effort can cost less or score lower. Original includes sensitivity ranges and unpriced models.</p>
+          AA is the Artificial Analysis Intelligence Index. Higher scores mean stronger benchmark results. Move left for a lower estimated cost per task. The horizontal axis uses a logarithmic scale.</p>
+        <p>The chart assumes full use of a monthly allowance. Each tier groups similarly priced subscriptions, so the exact fees vary. The calculator lets you change usage for a single model.</p>
+        <p>Hybrid combines the budget steps and model curves. Steps isolates the frontier. Dots includes other priced models. Original adds sensitivity ranges and models without prices.</p>
+        <p>The Opus switch compares two cost estimates. Meter uses the measured allowance. Priors uses a different mix of input and output tokens.</p>
         <p id="freshness" class="muted"></p>
         <p id="gaps" class="muted"></p>
         <p class="source-links">
-          <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis</a> ·
-          <a href="https://openai.com/chatgpt/pricing/" target="_blank" rel="noopener noreferrer">OpenAI plans</a> ·
-          <a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Anthropic plans</a> ·
-          <a href="https://antigravity.google/blog/changes-to-antigravity-plans/" target="_blank" rel="noopener noreferrer">Google tier ratios</a> ·
-          <a href="https://x.com/PawelHuryn/status/2123360116724404479" target="_blank" rel="noopener noreferrer">Gemini measurement</a> ·
+          <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>
+          <a href="https://openai.com/chatgpt/pricing/" target="_blank" rel="noopener noreferrer">OpenAI plans</a>
+          <a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Anthropic plans</a>
+          <a href="https://antigravity.google/blog/changes-to-antigravity-plans/" target="_blank" rel="noopener noreferrer">Google tier ratios</a>
+          <a href="https://x.com/PawelHuryn/status/2123360116724404479" target="_blank" rel="noopener noreferrer">Gemini measurement</a>
           <a href="https://github.com/phuryn/experiments/tree/main/subscription-multipliers/04-muse-code" target="_blank" rel="noopener noreferrer">Muse experiment</a>
         </p>
       </details>
@@ -130,12 +139,13 @@
       <div class="inner footer-copy">
         <div class="footer-links">
           <a href="../index.html">Home</a>
+          <a href="../index.html#work">Work</a>
           <a href="https://x.com/Bear_the_AI_guy">X</a>
           <a href="https://github.com/BearThreat">GitHub</a>
           <a href="https://sms.barrettvelker.com/privacy.html">Privacy</a>
           <a href="https://sms.barrettvelker.com/terms.html">Terms</a>
         </div>
-        <div>Barrett Velker</div>
+        <a href="#frontier">Back to chart ↑</a>
       </div>
     </footer>
   </body>

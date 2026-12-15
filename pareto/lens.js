@@ -111,7 +111,9 @@ function frontierLens(svg, draw, initialQuery) {
     labs.querySelector('.lab-reset').disabled=!selectedLabs;
     const more=labs.querySelector('.lab-more');
     const count=selectedLabs?.size||labIds.length;
-    more.textContent=(expanded?'Fewer labs':'More labs')+' · '+count+'/'+labIds.length;
+    more.replaceChildren(document.createTextNode(expanded?'Fewer labs':'More labs'));
+    const tally=document.createElement('span');tally.textContent=' · '+count+'/'+labIds.length;
+    more.append(tally);more.setAttribute('aria-label',more.textContent);
     for(const pair of labs.querySelectorAll('.lab-extra')){
       pair.classList.toggle('pinned',count<=3&&selectedLabs?.has(pair.firstChild.dataset.lab));
     }
@@ -240,10 +242,10 @@ function frontierLens(svg, draw, initialQuery) {
       return true;
     }
     if(mode!=='classic'){
-      btn(nav,full?'All scores':'AA 30+',full,()=>{full=!full;draw()}).title='Switch between AA 30+ and all measured scores';
+      btn(nav,full?'All AA scores':'AA score ≥ 30',full,()=>{full=!full;draw()}).title='Switch between AA 30+ and all measured scores';
     }
     if(compare){
-      const b=btn(nav,priors?'Opus · Priors':'Opus · Meter',priors,()=>{
+      const b=btn(nav,priors?'Opus cost · Priors':'Opus cost · Meter',priors,()=>{
         priors=!priors;
         const k='claude-opus-5-5#claudeAgent';
         if(active===k)draw();else {chosen=null;focus(k)}

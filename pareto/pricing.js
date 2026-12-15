@@ -34,7 +34,8 @@ function priceOptions(data,state,cost,eligible){
 // https://www.backblaze.com/cloud-storage/pricing
 function priceCalculator(root,draw){
   root.innerHTML=`
-    <div class="calc-title"><strong>Price per task</strong><button id="exportCosts" type="button">Download all prices ↓</button></div>
+    <div class="calc-title"><h2>Price per task</h2><button id="exportCosts" type="button">Download CSV ↓</button></div>
+    <p class="calc-intro">Pick a point above to load its plan, or choose a different example here.</p>
     <div class="calc-fields">
       <label>Monthly plan<select id="calcPlan"></select></label>
       <label>Model<select id="calcModel"></select></label>
@@ -56,8 +57,8 @@ function priceCalculator(root,draw){
       <dl id="calcSteps"></dl><p id="calcBasis"></p><p id="calcLinks"></p>
     </details>
     <p id="missing" hidden></p>
-    <details id="compare"><summary id="compareTitle"></summary>
-      <p>Pick a row to change that provider on the graph. Blue marks the current tiers. Presets group plans by budget, so fees can differ.</p>
+    <details id="compare"><summary><span><span id="compareTitle"></span><span id="comparisonPreview"></span></span></summary>
+      <p>Pick a plan to update the chart. Blue marks the current plans. The last column shows the lowest price that meets your score target.</p>
       <label>Minimum AA score <input id="minScore" type="number" min="0" max="100" step="1"></label>
       <table class="plans"><thead><tr><th>Plan</th><th class="n">USD/mo</th><th>Top score</th><th id="barHead"></th></tr></thead><tbody id="planRows"></tbody></table>
     </details>`;
@@ -162,7 +163,7 @@ function priceCalculator(root,draw){
     $('calcTasks').textContent=num(a.tasks,a.tasks>=100?0:2);
     $('calcPrice').textContent=price(a.effective);
     $('calcNote').textContent=(priors(r)?'Priors mix. ':r.priors_effective?'Opus meter. ':o.provider==='muse'?'Muse scenario. ':'')+
-      (fraction()===1?'Estimate for one model and effort using the whole allowance.':'The monthly fee stays fixed. The graph and plan comparison use 100%.');
+      (fraction()===1?'The chart uses 100% of the allowance. Change usage here to see your own cost.':'The monthly fee stays fixed. The chart and plan comparison still use 100%.');
     explain(o,r,a);
   }
   function choose(reference){
@@ -190,7 +191,7 @@ function priceCalculator(root,draw){
     const bar=Number($('minScore').value),body=$('planRows');
     $('barHead').textContent='Lowest cost at AA ≥ '+bar;
     body.replaceChildren();
-    let group;
+    let group, best;
     for(const o of options){
       if(group!==o.group){
         group=o.group;
@@ -211,6 +212,7 @@ function priceCalculator(root,draw){
       const fee=tr.insertCell();fee.className='n';fee.textContent=usd(o.fee);
       const high=top(o.rows);
       const low=o.rows.filter(r=>r.score>=bar).sort((a,b)=>a.c-b.c||b.score-a.score)[0];
+      if(low && (!best || low.c<best.row.c))best={plan:o,row:low};
       for(const [r,ceiling] of [[high,true],[low,false]]){
         const cell=tr.insertCell();
         if(!r){cell.textContent='—';continue}
@@ -219,12 +221,15 @@ function priceCalculator(root,draw){
         sub.textContent=r.name+' · '+r.effort+(ceiling?'':' · ≈'+num(o.fee/r.c,0)+'/mo');cell.append(sub);
       }
     }
+    $('comparisonPreview').textContent=best
+      ? 'Lowest cost at AA ≥ '+bar+' with full use · '+price(best.row.c)+'/task on '+title(best.plan)+' ('+usd(best.plan.fee)+'/mo)'
+      : 'No plan reaches AA '+bar+' for the selected labs.';
   }
   function update(plans,data,active,includes){
     const filtered=plans.some(o=>o.all.some(r=>!includes(r)));
     if(filtered)plans=plans.filter(o=>o.all.some(includes)).map(o=>({...o,
       all:o.all.filter(includes),rows:o.rows.filter(includes),contributors:o.contributors.filter(includes)}));
-    $('exportCosts').textContent=filtered?'Download selected prices ↓':'Download all prices ↓';
+    $('exportCosts').title=filtered?'Download prices for the selected labs':'Download all prices';
     const missing=plans.filter(o=>!o.all.length);
     $('missing').hidden=!missing.length;
     $('missing').textContent=missing.length?'No comparable price for '+missing.map(o=>title(o)+' ('+usd(o.fee)+'/month)').join(', ')+'.':'';
