@@ -71,7 +71,7 @@ function priceCalculator(root,draw){
   const title=o=>o.group+' '+o.label.replace(/ \(formerly.*$/,'');
   const groups=['none','minimal','low','medium','default','high','xhigh','max','persistent'];
   const top=rows=>[...rows].sort((a,b)=>b.score-a.score||a.c-b.c)[0];
-  const source=r=>r.route==='opencode-go'?'https://opencode.ai/docs/go/':r.price_source;
+  const source=r=>r.route==='opencode-go'?'https://opencode.ai/docs/go/':r.price_source?.replace(/^(https:\/\/x\.com\/(?:PawelHuryn|AdamHoltererer))\/status\/.+$/,'$1');
   const priors=r=>r.priors_effective>0 && r.c===r.priors_effective;
   const priorLink='https://github.com/adamholter/priors/blob/main/src/data/subscription.ts';
   let options=[],snapshot,signature,threshold;
@@ -126,9 +126,15 @@ function priceCalculator(root,draw){
       a.target='_blank';a.rel='noopener noreferrer';links.append(a);
     }
     const per=use.value+'%', ratio=o.multiple;
+    const scale=r.resetFactor||1;
+    if(snapshot.resetScenario){
+      step('Reset estimate',r.resetFactor
+        ? price(r.c*scale)+' per task before resets. Capacity × '+scale.toFixed(3)+' over 30 days through '+snapshot.resetScenario.stamp+'.'
+        : 'No comparable grants for this plan and model. The base cost stays the same.');
+    }
     if(priors(r)){
-      const rate=r.c/r.api*.419;
-      step('Cost at full use',usd(r.api)+' per AA task × '+usd(rate)+' ÷ USD 0.419 per million tokens = '+usd(r.c));
+      const rate=r.c*scale/r.api*.419;
+      step('Cost at full use',usd(r.api)+' per AA task × '+usd(rate)+' ÷ USD 0.419 per million tokens'+(scale===1?'':' ÷ '+scale.toFixed(3))+' = '+usd(r.c));
       step('Tasks used',usd(o.fee)+' ÷ '+usd(r.c)+' × '+per+' ≈ '+num(tasks));
       link('Priors token mix',priorLink);
     }else if(pool){
@@ -138,12 +144,12 @@ function priceCalculator(root,draw){
         const factor=pool/(15*ratio/5);
         step('Monthly allowance','USD 15 × '+ratio+' ÷ 5 × '+num(factor)+' = '+usd(pool)+' at '+(factor<6?'contributor':'standard')+' rates');
       }else{
-        const week=pool*12/52, base={openai:'pro5',anthropic:'max20'}[o.provider];
+        const week=pool/scale*12/52, base={openai:'pro5',anthropic:'max20'}[o.provider];
         if(base && base!==o.key){
           const anchor=options.find(p=>p.provider===o.provider&&p.key===base);
           if(anchor)step('Weekly estimate',usd(week*anchor.multiple/ratio)+' on '+title(anchor)+' × '+ratio+' ÷ '+anchor.multiple+' ≈ '+usd(week));
         }
-        step('Monthly allowance',usd(week)+' per week × 52 ÷ 12 ≈ '+usd(pool));
+        step('Monthly allowance',usd(week)+' per week × 52 ÷ 12'+(scale===1?'':' × '+scale.toFixed(3))+' ≈ '+usd(pool));
       }
       step('Usage per task',usd(unit)+' · AA '+num(r.score));
       step('Tasks used',usd(pool)+' ÷ '+usd(unit)+' × '+per+' ≈ '+num(tasks));
@@ -162,7 +168,7 @@ function priceCalculator(root,draw){
     $('calcFee').textContent=usd(o.fee);
     $('calcTasks').textContent=num(a.tasks,a.tasks>=100?0:2);
     $('calcPrice').textContent=price(a.effective);
-    $('calcNote').textContent=(priors(r)?'Priors mix. ':r.priors_effective?'Opus meter. ':o.provider==='muse'?'Muse scenario. ':'')+
+    $('calcNote').textContent=(snapshot.resetScenario?(r.resetFactor?'With resets · '+r.resetFactor.toFixed(2)+'× capacity. ':'No matching reset data. '):'')+(priors(r)?'Priors mix. ':r.priors_effective?'Opus meter. ':o.provider==='muse'?'Muse scenario. ':'')+
       (fraction()===1?'The chart uses 100% of the allowance. Change usage here to see your own cost.':'The monthly fee stays fixed. The chart and plan comparison still use 100%.');
     explain(o,r,a);
   }
@@ -233,6 +239,9 @@ function priceCalculator(root,draw){
     const missing=plans.filter(o=>!o.all.length);
     $('missing').hidden=!missing.length;
     $('missing').textContent=missing.length?'No comparable price for '+missing.map(o=>title(o)+' ('+usd(o.fee)+'/month)').join(', ')+'.':'';
+    const switching=data!==snapshot && snapshot?.checked_at===data.checked_at &&
+      data.resetScenario?.basis!==snapshot?.resetScenario?.basis;
+    const preserve=switching&&selected()?{plan:plan.value,row:current()}:null;
     options=plans.filter(o=>o.all.length);
     for(const child of root.children)if(child!==$('missing'))child.hidden=!options.length;
     if(!options.length){signature=null;return}
@@ -240,26 +249,30 @@ function priceCalculator(root,draw){
     const key=JSON.stringify([options.filter(o=>o.on).map(planId),active,point?.id,point?.c,options.map(o=>[planId(o),o.rows.length,...new Set(o.all.map(r=>r.lab))])]);
     if(data===snapshot&&signature===key)return;
     signature=key;
-    if(snapshot!==data){
-      snapshot=data;
+    const changed=snapshot!==data;
+    snapshot=data;
+    if(changed&&!switching){
       threshold=Math.floor((Math.max(...options.flatMap(o=>o.rows.map(r=>r.score)))-10)/5)*5;
       $('minScore').value=threshold;
     }
     plan.replaceChildren();
     for(const o of options)plan.add(new Option(title(o)+' · '+usd(o.fee),planId(o)));
-    if(!point||!follow(point)){
+    if(preserve && options.some(o=>planId(o)===preserve.plan)){
+      plan.value=preserve.plan;choose(preserve.row);
+    }else if(!point||!follow(point)){
       plan.selectedIndex=Math.max(0,options.findIndex(o=>o.on));mode.selectedIndex=0;choose(top(selected().rows));
     }
     $('compareTitle').textContent=(filtered?'Compare ':'Compare all ')+options.length+(options.length===1?' plan':' plans');
     compare();
   }
   function download(){
-    const rows=[['benchmark','evidence_date','provider','plan','scenario','monthly_fee_usd','model','effort','aa_score','meter_basis','monthly_meter_usd','task_meter_usd','use_percent','tasks_used','effective_usd_per_task','assumptions','source','benchmark_source']];
+    const rows=[['benchmark','evidence_date','provider','plan','scenario','monthly_fee_usd','model','effort','aa_score','meter_basis','monthly_meter_usd','task_meter_usd','use_percent','tasks_used','effective_usd_per_task','assumptions','source','benchmark_source','reset_basis','reset_as_of','capacity_multiplier','base_usd_per_task']];
     for(const o of options)for(const r of [...o.all,...o.contributors]){
       const a=amounts(o,r);
       rows.push([snapshot.benchmark,snapshot.subscription_estimates.evidence_date,o.group,o.label,
         priors(r)?'Priors':o.provider==='go'?o.key:r.plan_scenario||o.key,o.fee,name(r),r.effort,r.score,units(o,r),a.pool,a.unit,use.value,a.tasks,
-        a.effective,assumption(o,r),priors(r)?priorLink:source(r),r.source]);
+        a.effective,assumption(o,r),priors(r)?priorLink:source(r),r.source,
+        snapshot.resetScenario?.basis||'base',snapshot.resetScenario?.stamp||'',r.resetFactor||1,a.effective*(r.resetFactor||1)]);
     }
     const quote=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
     const csv=rows.map(row=>row.map(quote).join(',')).join('\r\n');

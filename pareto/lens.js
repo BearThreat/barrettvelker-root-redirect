@@ -34,7 +34,8 @@ function setupAppearance(group){
 
 // One renderer for the private report, the public archive and the chat attachment.
 function frontierLens(svg, draw, initialQuery) {
-  const modes = {hybrid:'Hybrid', steps:'Steps', curves:'Curves', dots:'Dots', classic:'Original'};
+  const publicPage=document.body.classList.contains('pareto-page');
+  const modes = publicPage?{hybrid:'Hybrid',classic:'Original'}:{hybrid:'Hybrid', steps:'Steps', curves:'Curves', dots:'Dots', classic:'Original'};
   const $ = id => document.getElementById(id);
   setupAppearance($('theme'));
   const pricing=priceCalculator($('pricing'),draw);
@@ -69,6 +70,7 @@ function frontierLens(svg, draw, initialQuery) {
     draw();
   }
   function prepareLabs(plans,rows){
+    register([...rows,...plans.flatMap(p=>p.all)]);
     const available=new Set(rows.map(r=>r.lab));
     for(const plan of plans)for(const r of plan.all)available.add(r.lab);
     const primary=['openai','anthropic','google'];
@@ -90,6 +92,7 @@ function frontierLens(svg, draw, initialQuery) {
           setLabs(next);
         });
         toggle.dataset.lab=id;
+        toggle.style.setProperty('--lab',labColor(id));
         const only=btn(pair,'Only',null,()=>setLabs(new Set([id])));
         only.dataset.only=id;
         only.setAttribute('aria-label','Only '+label);
@@ -145,24 +148,40 @@ function frontierLens(svg, draw, initialQuery) {
   const name = r => (r.full_name||r.name).replace(/^Claude /,'').replace(/^Gemini 4 /,'Gemini ');
   const chars = {codex:'Codex',claudeAgent:'Claude',antigravity:'Google', 'muse-code':'Muse','opencode-go':'Go'};
   const ink='var(--foreground)', faint='var(--muted-foreground)', paper='var(--plot-paper,var(--background))';
-  const color = r => {
-    const f=r.family;
-    if(f.includes('opus'))return 'var(--peach)';
-    if(f.includes('fable'))return 'var(--orchid)';
-    if(f.includes('hydrogen'))return 'var(--cyan)';
-    if(f.includes('terra'))return 'var(--gold)';
-    if(f.includes('6-2-astra'))return 'var(--slate)';
-    if(f.includes('6-2-sol'))return 'var(--sol)';
-    if(f.includes('sol'))return 'var(--violet)';
-    if(f.includes('neon'))return 'var(--blue)';
-    if(f.includes('astra'))return 'var(--ocean)';
-    return faint;
-  };
+  // Color follows the creator even when another subscription sells the model.
+  const inks={openai:'--sol',anthropic:'--peach',google:'--ocean',meta:'--blue',alibaba:'--gold',
+    deepseek:'--orchid',kimi:'--cyan',minimax:'--violet',stepfun:'--slate',tencent:'--jade',
+    xai:'--graphite',xiaomi:'--vermilion',zai:'--plum'};
+  const labColor=lab=>'var('+(inks[lab]||'--muted-foreground')+')';
+  const color=r=>labColor(r.lab);
   const ns='http://www.w3.org/2000/svg';
-  // Reuse the same qualitative inks in Original, including for archived snapshots.
-  const palette=['--ocean','--peach','--blue','--gold','--orchid','--cyan','--violet','--slate'];
-  const seriesColor=(k,i)=>color({family:k.split('#')[0]})===faint?
-    'var('+palette[i%palette.length]+')':color({family:k.split('#')[0]});
+  const marks=['circle','square','triangle','diamond','cross','down','hex','star','plus','left','right'];
+  const shapes=new Map(), labsByFamily=new Map(), labCounts=new Map();
+  function register(rows){
+    const priority=['gpt-6-3-astra','gpt-6-2-sol','gpt-6-1-terra','gpt-6-2-astra','gpt-6-1-sol',
+      'claude-opus-5-5','claude-fable-5-2','claude-sonnet-5-5','gemini-4-neon','gemini-4-carbon','gemini-4-hydrogen'];
+    const key=r=>r.family||r.id;
+    for(const r of [...rows].sort((a,b)=>(priority.indexOf(key(a))+1||100)-(priority.indexOf(key(b))+1||100)||key(a).localeCompare(key(b)))){
+      if(!r.lab || labsByFamily.has(key(r)))continue;
+      labsByFamily.set(key(r),r.lab);
+      const n=labCounts.get(r.lab)||0;
+      shapes.set(key(r),marks[n%marks.length]);labCounts.set(r.lab,n+1);
+    }
+  }
+  const seriesColor=k=>labColor(labsByFamily.get(k.split('#')[0]));
+  const paths={square:'M-4 -4H4V4H-4Z',triangle:'M0 -5.6L5 4H-5Z',diamond:'M0 -6L5 0 0 6 -5 0Z',
+    cross:'M-5 -3L-3 -5L0 -2L3 -5L5 -3L2 0L5 3L3 5L0 2L-3 5L-5 3L-2 0Z',
+    down:'M-5 -4H5L0 5.6Z',hex:'M-5 0L-2.5 -4.3H2.5L5 0L2.5 4.3H-2.5Z',
+    star:'M0 -6L1.8 -2L6 -2L2.6 1L3.6 5.2L0 3L-3.6 5.2L-2.6 1L-6 -2L-1.8 -2Z',
+    plus:'M-2 -5H2V-2H5V2H2V5H-2V2H-5V-2H-2Z',left:'M-5 0L4 -5V5Z',right:'M5 0L-4 -5V5Z'};
+  function marker(g,r,x,y,radius,attrs){
+    const shape=shapes.get(r.family)||'circle';
+    g.dataset.lab=r.lab;g.dataset.shape=shape;
+    const ink={class:'model-mark','stroke-linejoin':'round',...attrs};
+    if(shape==='circle')return el('circle',{cx:x,cy:y,r:radius,...ink},null,g);
+    return el('path',{d:paths[shape],transform:'translate('+x+' '+y+') scale('+radius/5+')',
+      'vector-effect':'non-scaling-stroke',...ink},null,g);
+  }
   const el=(tag,attrs,txt,parent=svg)=>{
     const e=document.createElementNS(ns,tag);
     for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
@@ -193,7 +212,7 @@ function frontierLens(svg, draw, initialQuery) {
         result=layoutLabels(items,W,H,picked,segments,bounds);
       }
     }
-    const tint=seriesColor(series,0);
+    const tint=color(picked[0].d);
     key.replaceChildren();
     const heading=document.createElement('strong');
     heading.textContent=name(picked[0].d);
@@ -222,10 +241,16 @@ function frontierLens(svg, draw, initialQuery) {
     }
     return result;
   }
-  function paint({all,frontier,order,active,focus,context,archive,personal,unknown}){
+  function paint({all,market=all,frontier,order,active,focus,context,archive,personal,unknown}){
     svg.onkeydown=event=>{if(active && event.key==='Escape'){chosen=null;focus(null)}};
     nav.replaceChildren();key.replaceChildren();rail.replaceChildren();info.replaceChildren();
-    const views=document.createElement('div'); nav.append(views);
+    const views=document.createElement('div');
+    if(publicPage && matchMedia('(max-width:620px)').matches){
+      $('phoneView').replaceChildren(views);
+    }else{
+      if(publicPage)$('phoneView').replaceChildren();
+      nav.append(views);
+    }
     views.setAttribute('role','group');views.setAttribute('aria-label','Chart design');
     for(const [v,label] of Object.entries(modes)){
       const b=btn(views,label,v===mode,()=>{if(mode!==v){mode=v;chosen=null;focus(null)}});
@@ -233,7 +258,7 @@ function frontierLens(svg, draw, initialQuery) {
     }
     const compare=all.some(r=>r.priors_effective);
     if(!compare&&!selectedLabs)priors=false;
-    if(!all.length){
+    if(!all.length && (!publicPage || !market.length)){
       svg.replaceChildren();svg.style.height='0px';
       pricing.point=null;context();
       info.textContent=personal?'No models from these labs are on My plans. Choose a budget preset or show all labs.':'No comparable prices for this selection.';
@@ -255,14 +280,16 @@ function frontierLens(svg, draw, initialQuery) {
     }
     if(mode==='classic'){
       pricing.point=null;
-      key.textContent='Full comparison · diamonds mark reference models, whiskers show sensitivity. Tap a curve to expand.';
+      key.textContent=publicPage?'Steps · all labs. Shapes · models. Whiskers · price range.':'Full comparison · diamonds mark reference models, whiskers show sensitivity. Tap a curve to expand.';
       svg.setAttribute('aria-label','All reference and nearby models with connected efforts');
       return false;
     }
     svg.replaceChildren();
     const visible=all.filter(r=>r.c>0 && Number.isFinite(r.c) && Number.isFinite(r.score));
     const eligible=visible.filter(r=>!r.inspectionOnly);
-    const line=frontier(eligible), winners=new Set(line), groups=new Map();
+    const line=frontier(eligible), groups=new Map();
+    const universe=market.filter(r=>!r.inspectionOnly && r.c>0 && Number.isFinite(r.c) && Number.isFinite(r.score));
+    const globalLine=frontier(universe), winners=new Set(globalLine), local=new Set(line);
     for(const r of visible){
       if(!groups.has(family(r)))groups.set(family(r),[]);
       groups.get(family(r)).push(r);
@@ -281,29 +308,38 @@ function frontierLens(svg, draw, initialQuery) {
     const step=mode!=='curves', cloud=mode==='dots';
     const floor=full||!line.some(p=>p.score>=30)?0:30;
     const floorVisible=selected?Math.min(floor,...groups.get(selected).map(r=>r.score)):floor;
+    // A single-lab comparison includes its dominated models as well.
+    if(publicPage && selectedLabs?.size===1){
+      for(const [k,group] of groups){
+        if(!group.some(r=>r.score>=floorVisible))continue;
+        references.add(k);
+        if(!main.includes(k))main.push(k);
+      }
+    }
     const winningCounts=new Map();
     for(const r of line)if(r.score>=floorVisible){
       const k=family(r);
       winningCounts.set(k,(winningCounts.get(k)||0)+1);
     }
     const show = r => family(r)===selected || (r.score>=floorVisible &&
-      (cloud || winners.has(r) || (mode!=='steps' && references.has(family(r)))));
+      (cloud || local.has(r) || (mode!=='steps' && references.has(family(r)))));
     const rows=visible.filter(show);
-    if(!rows.length){pricing.point=null;context();info.textContent='No comparable prices in this snapshot.';return true}
-    const costs=rows.map(r=>r.c);
+    const pathPoints=globalLine.filter(r=>r.score>=floorVisible);
+    const domain=rows.concat(pathPoints);
+    const costs=domain.map(r=>r.c);
     const min=Math.min(...costs)/1.29, max=Math.max(...costs)*1.32;
-    const y0=Math.floor(Math.min(floor,...rows.map(r=>r.score))/5)*5;
-    const y1=Math.ceil((Math.max(...rows.map(r=>r.score))+1)/5)*5;
+    const y0=Math.floor(Math.min(floor,...domain.map(r=>r.score))/5)*5;
+    const y1=Math.ceil((Math.max(...domain.map(r=>r.score))+1)/5)*5;
     const L=32,R=W-20,T=42,B=H-51;
     const x=c=>L+Math.log(c/min)/Math.log(max/min)*(R-L), y=s=>B-(s-y0)/(y1-y0)*(B-T);
     const text=(x,y,t,fill=faint,size=11,anchor='start',weight=500)=>el('text',{x,y,fill,'font-size':size,'text-anchor':anchor,'font-weight':weight},t);
     const segment=(d,stroke,w,opacity=1)=>el('path',{d,stroke,'stroke-width':w,'stroke-opacity':opacity,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'});
     const white=paper;
     text(L,18,'AA Intelligence Index ↑',ink,12,'start',650);
-    text(R,18,'Lower cost ←',faint,11,'end');
+    text(R,18,'Lower cost ←',faint,12,'end');
     for(let s=y0;s<=y1;s+=y1-y0>50?10:5){
       segment('M'+L+' '+y(s)+'H'+R,faint,1,.18);
-      text(L-9,y(s)+4,s,faint,11,'end');
+      text(L-9,y(s)+4,s,faint,12,'end');
     }
     let last=-100;
     for(let d=-5;d<5;d++)for(const n of [1,2,5]){
@@ -311,10 +347,10 @@ function frontierLens(svg, draw, initialQuery) {
       if(px<L-1||px>R+1||px-last<(phone?51:53)||px>W-28)continue;
       last=px;
       segment('M'+px+' '+T+'V'+B,faint,1,.11);
-      text(px,B+18,c<1?Number((100*c).toPrecision(3))+'¢':c+' USD',faint,11,'middle');
+      text(px,B+18,c<1?Number((100*c).toPrecision(3))+'¢':c+' USD',faint,12,'middle');
     }
-    text((L+R)/2,H-6,'Estimated USD per task · log scale',ink,12,'middle',600);
-    const pathPoints=line.filter(show);
+    text((L+R)/2,H-6,publicPage?'USD per task at full use · log scale':'Estimated USD per task · log scale',ink,12,'middle',600);
+    const visibleLine=line.filter(show);
     const segs=[],pts=rows.map(d=>({x:x(d.c),y:y(d.score),id:d.id,series:family(d),d}));
     const makeSeg=(series,p,q)=>segs.push({series,x1:p.x,y1:p.y,x2:q.x,y2:q.y});
     let staircase;
@@ -325,7 +361,7 @@ function frontierLens(svg, draw, initialQuery) {
         const h={x:x(r.c),y:prev.y},v={x:h.x,y:y(r.score)};
         path+='H'+h.x+'V'+v.y;makeSeg('front',prev,h);makeSeg('front',h,v);prev=v;
       }
-      staircase=path;
+      staircase=path+'H'+R;
     }
     for(const [k,g] of groups){
       if(k!==selected && (cloud||mode==='steps'))continue;
@@ -337,7 +373,7 @@ function frontierLens(svg, draw, initialQuery) {
       if(points.some(p=>p.extra))chunks.push(points.slice(Math.max(0,points.findIndex(p=>p.extra)-1)));
       chunks.forEach((chunk,i)=>{
         if(chunk.length<2)return;
-        const c=segment('M'+chunk.map(p=>p.x+' '+p.y).join('L'),stroke,k===selected?3:1.9,selected&&k!==selected?.17:.68);
+        const c=segment('M'+chunk.map(p=>p.x+' '+p.y).join('L'),stroke,k===selected?3:2,selected&&k!==selected?.17:.84);
         if(i)c.setAttribute('stroke-dasharray','2 4');
         c.dataset.series=k;c.classList.add('effort-line');c.onclick=()=>focus(k);
       });
@@ -355,7 +391,7 @@ function frontierLens(svg, draw, initialQuery) {
     // Keep the decision boundary global even when the reader selects a single family.
     const inspect=r=>{
       const current=family(r);
-      const cheaper=eligible.filter(t=>t.score>=r.score&&t.c<r.c).sort((a,b)=>a.c-b.c)[0];
+      const cheaper=universe.filter(t=>t.score>=r.score&&t.c<r.c).sort((a,b)=>a.c-b.c)[0];
       info.replaceChildren();
       const header=document.createElement('strong');
       header.textContent=(r.full_name||r.name)+' · '+r.effort+' · '+chars[r.route]+'   '+cents(r.c)+'   /   AA '+r.score.toFixed(2);
@@ -363,6 +399,10 @@ function frontierLens(svg, draw, initialQuery) {
       const detail=document.createElement('div');
       detail.textContent=(r.inspectionOnly?'Above the High limit. Shown for comparison only. ':winners.has(r)?'On the frontier. ':cheaper?name(cheaper)+' '+cheaper.effort+' reaches AA '+cheaper.score.toFixed(2)+' for '+cents(cheaper.c)+'. ':'Dominated at this price. ');
       btn(detail,'See price calculation',null,()=>pricing.reveal(r)).className='see-price';
+      if(publicPage && !winners.has(r)){
+        const best=globalLine.filter(q=>q.c<=r.c).at(-1);
+        if(best && best.score>r.score)detail.prepend((best.score-r.score).toFixed(2)+' AA below the all-lab frontier. ');
+      }
       info.append(detail);
       if(selected===current){
         const strip=document.createElement('div');strip.className='effort-choices';info.append(strip);
@@ -404,18 +444,32 @@ function frontierLens(svg, draw, initialQuery) {
       action(g,r);
       const muted=(cloud&&!w&&!hot)||(selected&&!hot&&!w);
       const pair=coincident.get(p);
-      const radius=pair==='outer'?8:pair==='inner'?4:hot?6:w?5.4:muted?2.4:4;
+      const radius=pair==='outer'?8.5:pair==='inner'?4:hot?6:w?5.7:muted?2.4:4.5;
       p.gap=radius+1.6;
       el('circle',{cx:p.x,cy:p.y,r:pair==='inner'?radius:radius+3,fill:'transparent'},null,g);
-      el('circle',{cx:p.x,cy:p.y,r:radius,fill:w?tint:muted?faint:white,stroke:w?white:tint,
-        'stroke-width':muted?0:2,opacity:muted?.45:1},null,g);
+      marker(g,r,p.x,p.y,radius,{fill:w?tint:muted?faint:white,stroke:w?white:tint,
+        'stroke-width':muted?0:2,opacity:muted?.45:publicPage&&selected&&!hot?.5:1});
       el('title',{},g.getAttribute('aria-label'),g);
     }
-    const labels=selected?[]:(mode==='steps'?[...new Set([...pathPoints].reverse().map(family))]:[...new Set([family(pathPoints.at(-1)),...main])]);
+    if(!rows.length){
+      pricing.point=null;context();info.textContent='No matching prices at this tier. The steps show all labs.';
+      window.chartDiagnostics={mode,points:0,labels:0,frontier:globalLine.map(r=>r.id),...archive};
+      return true;
+    }
+    const labels=selected?[]:(mode==='steps'?[...new Set([...pathPoints].reverse().map(family))]:[...new Set([family(visibleLine.at(-1)),...main])]);
     if(mode==='hybrid'||mode==='curves'){
       // Prioritize labels for models that contribute several steps.
       const weight=k=>Math.max(1,winningCounts.get(k)||0);
       labels.sort((a,b)=>weight(b)-weight(a));
+      if(publicPage&&!selected){
+        // Label a representative of each visible lab before additional siblings.
+        const reps=new Map();
+        for(const k of labels){
+          const lab=groups.get(k)[0].lab;
+          if(!reps.has(lab))reps.set(lab,k);
+        }
+        labels.splice(0,labels.length,...new Set([...reps.values(),...labels]));
+      }
     }
     const items=labels.slice(0,phone?5:7).map(k=>{
       let anchors=pts.filter(p=>p.series===k).sort((a,b)=>a.d.score-b.d.score);
@@ -443,14 +497,32 @@ function frontierLens(svg, draw, initialQuery) {
       el('path',{d:'M'+leader.x1+' '+leader.y1+'L'+leader.x2+' '+leader.y2,stroke:c,'stroke-width':1.4,fill:'none'},null,g);
       el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,rx:3,fill:paper,'fill-opacity':.96},null,g);
       el('text',{x:r.x+4,y:r.y+11,'font-size':12,'font-weight':650,fill:c},pt.labelName,g);
-      el('text',{x:r.x+4,y:r.y+24,'font-size':10.7,'font-weight':500,fill:ink},pt.labelDetail,g);
+      el('text',{x:r.x+4,y:r.y+24,'font-size':11.5,'font-weight':500,fill:ink},pt.labelDetail,g);
     }
+    if(publicPage)main.sort((a,b)=>{
+      const first=groups.get(a)[0], second=groups.get(b)[0];
+      return labIds.indexOf(first.lab)-labIds.indexOf(second.lab) ||
+        marks.indexOf(shapes.get(first.family))-marks.indexOf(shapes.get(second.family));
+    });
+    let section=rail, previousLab;
     for(const k of main){
-      const r=groups.get(k)[0],b=btn(rail,name(r),selected===k,()=>{chosen=null;focus(k)});
+      const r=groups.get(k)[0];
+      if(publicPage && r.lab!==previousLab){
+        previousLab=r.lab;
+        section=document.createElement('div');
+        section.className='model-group';rail.append(section);
+        const lab=document.createElement('strong');lab.textContent=names[r.lab]||r.lab;
+        lab.style.color=color(r);section.append(lab);
+      }
+      const duplicate=main.some(other=>other!==k && groups.get(other)[0].family===r.family);
+      const b=btn(section,duplicate?name(r)+' · '+chars[r.route]:name(r),selected===k,()=>{chosen=null;focus(k)});
+      const icon=el('svg',{viewBox:'-7 -7 14 14',width:14,height:14,'aria-hidden':'true'},null,b);
+      marker(icon,r,0,0,5,{fill:color(r)});b.prepend(icon);
+      b.title=(names[r.lab]||r.lab)+' · '+name(r)+' · '+chars[r.route];
       b.style.setProperty('--series',color(r));b.dataset.series=k;
     }
     const defaultPoint=groups.get(selected)?.find(p=>p.id===chosen) ||
-      (selected?peak(groups.get(selected).filter(p=>!p.inspectionOnly)):pathPoints.at(-1));
+      (selected?peak(groups.get(selected).filter(p=>!p.inspectionOnly)):visibleLine.at(-1));
     inspect(defaultPoint);
     pricing.point=defaultPoint;
     if(!selected){
@@ -460,12 +532,13 @@ function frontierLens(svg, draw, initialQuery) {
         const span=document.createElement('span');
         span.className=type;span.textContent=label;legend.append(span);return span;
       };
-      if(step)entry('front-key','Best score within budget');
-      if(svg.querySelector('.effort-line'))entry('effort-key','Same model');
-      entry('winner-key','Frontier point');
+      if(step)entry('front-key',publicPage?'All-lab frontier':'Frontier');
+      if(svg.querySelector('.effort-line'))entry('effort-key','Model curve');
+      entry('winner-key','On frontier');
       if(pairs.length){
         const [outer,inner]=pairs[0];
         const mark=entry('pair-key',pairs.length===1?'Overlap · '+name(outer)+' + '+name(inner):'Overlapping models');
+        mark.dataset.shape=shapes.get(outer.family);
         mark.style.setProperty('--outer',color(outer));
         mark.style.setProperty('--inner',color(inner));
         mark.title=pairs.map(pair=>pair.map(r=>name(r)+' '+r.effort).join(' + ')).join(' / ');
@@ -477,8 +550,8 @@ function frontierLens(svg, draw, initialQuery) {
     context();
     $('gaps').textContent=unknown.length?'Price unavailable for '+unknown.join(', ')+'. See Original for unpriced scores.':'Only measured scores with positive cost estimates enter the frontier.';
     window.chartDiagnostics={...out.metrics,width:W,height:H,mode,labels:shown.length,points:pts.length,markers:pts.length,
-      frontier:line.map(r=>r.id),outOfBounds:shown.filter(p=>p.r.x<0||p.r.y<0||p.r.x+p.r.w>W||p.r.y+p.r.h>H).length,...archive};
+      frontier:globalLine.map(r=>r.id),visibleFrontier:line.map(r=>r.id),outOfBounds:shown.filter(p=>p.r.x<0||p.r.y<0||p.r.x+p.r.w>W||p.r.y+p.r.h>H).length,...archive};
     return true;
   }
-  return {pricing,paint,cost,read,write,annotate,seriesColor,prepareLabs,includes,get mode(){return mode}};
+  return {pricing,paint,cost,read,write,annotate,seriesColor,labColor,register,marker,prepareLabs,includes,get mode(){return mode}};
 }

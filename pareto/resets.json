@@ -1,0 +1,676 @@
+{
+  "asOf": "2026-12-15T01:28:00.576Z",
+  "providers": {
+    "anthropic": [
+      {
+        "at": "2026-04-16T20:02:04.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/ClaudeDevs/status/2044868953206612154"
+      },
+      {
+        "at": "2026-04-23T17:44:48.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/ClaudeDevs/status/2047371123185287223"
+      },
+      {
+        "at": "2026-05-15T18:00:14.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/ClaudeDevs/status/2055347539923308703"
+      },
+      {
+        "at": "2026-06-01T17:35:01.000Z",
+        "kind": "reset",
+        "scope": "Pro + Max",
+        "source": "https://x.com/ClaudeDevs/status/2061501787769893055"
+      },
+      {
+        "at": "2026-06-09T21:48:01.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/ClaudeDevs/status/2064464557951852643"
+      },
+      {
+        "at": "2026-06-13T02:24:00.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/ClaudeDevs/status/2065621176735646006"
+      },
+      {
+        "at": "2026-06-19T02:50:28.000Z",
+        "kind": "reset",
+        "scope": "affected users",
+        "source": "https://x.com/ClaudeDevs/status/2067802163498352929"
+      },
+      {
+        "at": "2026-06-20T00:05:06.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/ClaudeDevs/status/2068122937308426676"
+      },
+      {
+        "at": "2026-07-01T21:16:35.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/ClaudeDevs/status/2072429181565288665"
+      },
+      {
+        "at": "2026-07-09T18:01:18.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/ClaudeDevs/status/2075279141352706215"
+      },
+      {
+        "at": "2026-07-16T03:58:48.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/ClaudeDevs/status/2077603834453770467"
+      },
+      {
+        "at": "2026-09-01T18:35:27.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/ClaudeDevs/status/2094856679250919746"
+      },
+      {
+        "at": "2026-09-04T20:08:45.000Z",
+        "kind": "reset",
+        "scope": "Max",
+        "source": "https://x.com/lydiahallie/status/2095967323412930677"
+      },
+      {
+        "at": "2026-09-22T16:44:06.000Z",
+        "kind": "banked",
+        "scope": "Pro, Max + Team",
+        "source": "https://x.com/ClaudeDevs/status/2102438800836489554"
+      },
+      {
+        "at": "2026-11-09T19:21:45.000Z",
+        "kind": "banked",
+        "scope": "Eligible Fable plans",
+        "refills": "fable",
+        "source": "https://x.com/bcherny/status/2119873095129550880"
+      },
+      {
+        "at": "2026-11-10T21:59:58.000Z",
+        "kind": "banked",
+        "scope": "Pro, Max, Ultra + Team",
+        "source": "https://x.com/ClaudeDevs/status/2120275296637321476"
+      }
+    ],
+    "google": [
+      {
+        "at": "2026-05-21T05:25:12.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2057331857755422922"
+      },
+      {
+        "at": "2026-05-22T02:55:25.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2057656550286885284"
+      },
+      {
+        "at": "2026-05-22T19:44:59.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2057910616153882949"
+      },
+      {
+        "at": "2026-05-25T02:43:04.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2058740603563966758"
+      },
+      {
+        "at": "2026-06-02T23:59:43.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2061960989143441735"
+      },
+      {
+        "at": "2026-06-11T19:47:37.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_anshulr/status/2065159034869830019"
+      },
+      {
+        "at": "2026-06-19T19:31:37.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2068054113104069058"
+      },
+      {
+        "at": "2026-07-21T18:34:32.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2079636156589994347"
+      },
+      {
+        "at": "2026-09-03T17:42:48.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2095568203799806235"
+      },
+      {
+        "at": "2026-09-16T05:03:03.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2100088051934601229"
+      },
+      {
+        "at": "2026-10-16T22:18:52.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2111220356178751860"
+      },
+      {
+        "at": "2026-11-06T23:57:39.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2118855362518675720"
+      },
+      {
+        "at": "2026-11-13T23:13:18.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2121380918355234957"
+      },
+      {
+        "at": "2026-11-17T23:38:48.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2122836883877347836"
+      },
+      {
+        "at": "2026-11-21T09:18:53.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2124070033534161407"
+      },
+      {
+        "at": "2026-11-23T20:16:58.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2124960419429458207"
+      },
+      {
+        "at": "2026-11-26T07:19:24.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2125851902009311306"
+      },
+      {
+        "at": "2026-12-01T06:19:52.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2127648858826223888"
+      },
+      {
+        "at": "2026-12-05T22:05:13.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/_mohansolo/status/2129336314948681895"
+      }
+    ],
+    "openai": [
+      {
+        "at": "2025-09-17T04:02:52.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/1968163721034994139"
+      },
+      {
+        "at": "2025-11-05T20:19:29.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/1986166501435711936"
+      },
+      {
+        "at": "2025-11-22T23:13:56.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/1992370994028388670"
+      },
+      {
+        "at": "2025-12-02T22:49:02.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/1995988609896513743"
+      },
+      {
+        "at": "2025-12-17T02:18:14.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2001114683047317723"
+      },
+      {
+        "at": "2025-12-19T22:01:37.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2002137269134819610"
+      },
+      {
+        "at": "2025-12-25T08:01:03.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2004100061933064395"
+      },
+      {
+        "at": "2026-03-03T01:50:07.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2028649088594436225"
+      },
+      {
+        "at": "2026-03-04T21:30:47.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2029308599835738218"
+      },
+      {
+        "at": "2026-03-08T02:42:13.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2030474136024400173"
+      },
+      {
+        "at": "2026-03-10T03:51:43.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2031216405266481489"
+      },
+      {
+        "at": "2026-03-11T05:38:13.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2031605592352313567"
+      },
+      {
+        "at": "2026-03-27T01:52:28.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2037346989244096581"
+      },
+      {
+        "at": "2026-04-01T07:48:39.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2039248564967424483"
+      },
+      {
+        "at": "2026-04-07T23:13:48.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2041655710346572085"
+      },
+      {
+        "at": "2026-04-09T17:51:28.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2042299371602264319"
+      },
+      {
+        "at": "2026-04-17T00:58:21.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2044943514832871564"
+      },
+      {
+        "at": "2026-04-20T23:15:21.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2046367145588916687"
+      },
+      {
+        "at": "2026-04-28T05:28:43.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2048997818673537399"
+      },
+      {
+        "at": "2026-05-16T17:51:03.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2055707616605835333"
+      },
+      {
+        "at": "2026-05-23T20:14:35.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2058280452851638313"
+      },
+      {
+        "at": "2026-05-31T15:25:06.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2061106703446450392"
+      },
+      {
+        "at": "2026-06-04T00:25:58.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2062329981548802523"
+      },
+      {
+        "at": "2026-06-18T00:10:10.000Z",
+        "kind": "both",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2067399435009622521"
+      },
+      {
+        "at": "2026-06-26T23:39:48.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2070653282440405046"
+      },
+      {
+        "at": "2026-06-28T23:54:07.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2071381664853319742"
+      },
+      {
+        "at": "2026-06-29T23:39:41.000Z",
+        "kind": "both",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2071740419030053227"
+      },
+      {
+        "at": "2026-07-09T21:24:11.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2075330198887940337"
+      },
+      {
+        "at": "2026-07-10T17:59:43.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2075641131002700120"
+      },
+      {
+        "at": "2026-07-11T05:54:25.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2075820987833274448"
+      },
+      {
+        "at": "2026-07-12T21:28:59.000Z",
+        "kind": "banked",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2076418567143408112"
+      },
+      {
+        "at": "2026-07-13T18:29:31.000Z",
+        "kind": "banked",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2076735790567338203"
+      },
+      {
+        "at": "2026-07-14T19:34:54.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2077114635308986427"
+      },
+      {
+        "at": "2026-07-16T04:14:09.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2077607697487188198"
+      },
+      {
+        "at": "2026-07-18T03:28:22.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2078320950488297917"
+      },
+      {
+        "at": "2026-07-21T16:47:15.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2079609157934886975"
+      },
+      {
+        "at": "2026-07-25T19:17:12.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2081096447718723984"
+      },
+      {
+        "at": "2026-07-28T03:09:23.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2081940052154933696"
+      },
+      {
+        "at": "2026-07-29T04:09:02.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2082317452755751098"
+      },
+      {
+        "at": "2026-08-01T03:32:37.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2083395449814229287"
+      },
+      {
+        "at": "2026-08-08T20:29:22.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2086188036493344823"
+      },
+      {
+        "at": "2026-08-11T00:27:44.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2086972802457063486"
+      },
+      {
+        "at": "2026-08-13T01:01:37.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2087706104814023111"
+      },
+      {
+        "at": "2026-08-21T11:43:19.000Z",
+        "kind": "banked",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2090766694897619318"
+      },
+      {
+        "at": "2026-08-24T00:46:51.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2091688655828246890"
+      },
+      {
+        "at": "2026-08-25T14:30:00.000Z",
+        "kind": "reset",
+        "scope": "all"
+      },
+      {
+        "at": "2026-08-27T16:35:05.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2093014447833116908"
+      },
+      {
+        "at": "2026-08-29T20:43:34.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2093801758665715784"
+      },
+      {
+        "at": "2026-08-31T02:29:25.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2094251180121854309"
+      },
+      {
+        "at": "2026-09-03T23:12:09.000Z",
+        "kind": "banked",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2095651088502591861"
+      },
+      {
+        "at": "2026-09-05T00:39:25.000Z",
+        "kind": "banked",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2096035437299237298"
+      },
+      {
+        "at": "2026-09-08T01:56:57.501Z",
+        "kind": "reset",
+        "scope": "all"
+      },
+      {
+        "at": "2026-09-12T08:09:17.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2098685367058612394"
+      },
+      {
+        "at": "2026-09-22T18:23:37.000Z",
+        "kind": "banked",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2102463847714247142"
+      },
+      {
+        "at": "2026-09-26T18:17:54.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2103911959544610829"
+      },
+      {
+        "at": "2026-09-29T18:45:00.000Z",
+        "kind": "banked",
+        "scope": "all"
+      },
+      {
+        "at": "2026-10-02T21:18:48.417Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2106131810921136451"
+      },
+      {
+        "at": "2026-10-07T03:35:09.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2107676072871600470"
+      },
+      {
+        "at": "2026-10-07T19:19:17.000Z",
+        "kind": "banked",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2107913674593644711"
+      },
+      {
+        "at": "2026-10-11T04:01:09.000Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2109132167112782291"
+      },
+      {
+        "at": "2026-10-13T05:06:06.031Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2109873287853707513"
+      },
+      {
+        "at": "2026-10-15T04:55:51.053Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2110595484180214059"
+      },
+      {
+        "at": "2026-10-17T21:12:21.411Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2111566005684289735"
+      },
+      {
+        "at": "2026-10-20T06:33:48.848Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2112432076767289678"
+      },
+      {
+        "at": "2026-10-22T17:00:00.000Z",
+        "kind": "reset",
+        "scope": "all"
+      },
+      {
+        "at": "2026-10-23T17:00:00.000Z",
+        "kind": "reset",
+        "scope": "all"
+      },
+      {
+        "at": "2026-10-25T06:06:16.025Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2114237083652882932"
+      },
+      {
+        "at": "2026-10-26T06:15:00.000Z",
+        "kind": "reset",
+        "scope": "all"
+      },
+      {
+        "at": "2026-10-28T06:29:38.078Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2115330127886463244"
+      },
+      {
+        "at": "2026-11-01T00:43:20.047Z",
+        "kind": "banked",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2116692529970311254"
+      },
+      {
+        "at": "2026-11-01T23:27:20.731Z",
+        "kind": "banked",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2117035794678546764"
+      },
+      {
+        "at": "2026-11-13T03:10:00.000Z",
+        "kind": "banked",
+        "scope": "all"
+      },
+      {
+        "at": "2026-11-24T18:43:21.717Z",
+        "kind": "banked",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2125299248782778588"
+      },
+      {
+        "at": "2026-11-26T07:26:16.082Z",
+        "kind": "banked",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2125853628250599730"
+      },
+      {
+        "at": "2026-12-02T04:44:00.000Z",
+        "kind": "reset",
+        "scope": "all"
+      },
+      {
+        "at": "2026-12-03T07:47:17.115Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2128395632465576043"
+      },
+      {
+        "at": "2026-12-12T04:09:55.719Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2131602423676641488"
+      }
+    ]
+  }
+}

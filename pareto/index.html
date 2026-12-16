@@ -50,6 +50,7 @@
     <link rel="stylesheet" href="./lens.css" />
     <script defer src="./pricing.js"></script>
     <script defer src="./lens.js"></script>
+    <script defer src="./history.js"></script>
     <script defer src="./app.js"></script>
   </head>
   <body class="home-page pareto-page">
@@ -60,6 +61,7 @@
           <a id="chartJump" href="#frontier">Chart</a>
           <a href="#pricing">Price</a>
           <a href="#compare">Compare</a>
+          <a href="#resets">Resets</a>
           <a href="#guide">Sources</a>
           <button type="button" id="copyLinkBtn" class="chip-btn">Copy link</button>
         </nav>
@@ -71,11 +73,12 @@
       <section class="pareto-hero">
         <div>
           <h1>AI Model Pareto <em>Frontier</em></h1>
-          <p class="pareto-lede">Pick a monthly tier. The steps show the best score at each cost per task.</p>
+          <p class="pareto-lede">The steps show the best score across all labs at each price.</p>
         </div>
         <div class="edition">
           <a href="#history" id="editionDate"></a>
           <span id="benchmark"></span>
+          <div id="phoneView"></div>
         </div>
       </section>
 
@@ -85,7 +88,13 @@
             <h2 id="tierTitle">Monthly tier</h2>
             <div id="presets" class="presets" role="group" aria-labelledby="tierTitle"></div>
           </div>
+          <div class="cost-mode" role="group" aria-label="Price basis">
+            <button type="button" data-basis="base" aria-pressed="true">Without resets</button>
+            <button type="button" data-basis="auto" aria-pressed="false" disabled>With resets</button>
+          </div>
+          <a class="reset-jump" href="#resets">Reset log ↓</a>
         </div>
+        <p id="basisNote" hidden></p>
         <p id="statusMsg" class="status-msg" role="status" hidden></p>
         <svg id="plot" role="img" aria-label="Effective subscription cost versus capability, with connected reasoning levels for each model and plan"></svg>
         <p id="selection" class="muted selection-line" aria-live="polite"></p>
@@ -93,8 +102,29 @@
 
       <section id="pricing" class="table-card" aria-label="Plan pricing"></section>
 
-      <section class="release-bar" id="history" aria-labelledby="historyTitle">
-        <h2 id="historyTitle">Data history</h2>
+      <details id="resets" class="caveats-card">
+        <summary>Reset history</summary>
+        <p id="resetStatus" role="status">Loading public reset records…</p>
+        <div id="resetContent" hidden>
+          <div id="resetRates"></div>
+          <label class="banked"><input id="includeBanked" type="checkbox"> Include banked credits in the estimate</label>
+          <p>Assumes you use each refill before it expires. The monthly fee stays the same. OpenCode Go, Muse and third-party models on Google keep their base prices because comparable reset data is missing.</p>
+          <div class="history-heading"><h3>Refills by month</h3><select id="resetMonth" aria-label="Month to inspect"></select></div>
+          <div id="resetGraph" aria-label="Refills by month. Select a month to see its events."></div>
+          <p class="muted"><span id="resetScale"></span>Solid bars show automatic refills. Stripes show banked credits. A dash means the record has not started. The latest month is partial.</p>
+          <div id="resetEvents"></div>
+          <details id="resetMethod">
+            <summary>How resets affect price</summary>
+            <p>We divide the base cost per task by the estimated increase in usable capacity over the preceding 30 days. This is a full-use scenario. Future resets and individual use are unknown.</p>
+            <p>Claude keeps its weekly schedule, so a full refill adds a week. For Codex, we count the fraction of the week left when the clock restarts. For Gemini, individual schedules vary, so we estimate half a week per reset.</p>
+            <p>Optional banked credits count on the grant date, once each. A Codex credit adds half a week on average. A Claude credit adds one week. We assume one eligible Fable credit. It adds a Fable week or half a shared week. We exclude incident-only refills. The log records grants, not redemptions.</p>
+            <p class="source-links"><a href="https://github.com/adamholter/priors/blob/main/src/data/plan-resets.ts">Priors method ↗</a><a href="https://claude-resets.com/">Reset tracker ↗</a><a href="https://opentherank.com/codex-reset">Codex tracker ↗</a><a href="./resets.json" download>Event data ↓</a></p>
+          </details>
+        </div>
+      </details>
+
+      <details class="release-bar caveats-card" id="history">
+        <summary>Benchmark archive</summary>
         <div class="release-top">
           <div class="release-meta">
             <div class="release-badges">
@@ -113,14 +143,14 @@
             <button type="button" id="latestBtn" class="chip-btn chip-accent" hidden>Jump to latest</button>
           </div>
         </div>
-      </section>
+      </details>
 
       <details class="caveats-card" id="guide">
-        <summary>How to read the chart and check the sources</summary>
+        <summary>Method and sources</summary>
         <p class="muted">
           AA is the Artificial Analysis Intelligence Index. Higher scores mean stronger benchmark results. Move left for a lower estimated cost per task. The horizontal axis uses a logarithmic scale.</p>
         <p>The chart assumes full use of a monthly allowance. Each tier groups similarly priced subscriptions, so the exact fees vary. The calculator lets you change usage for a single model.</p>
-        <p>Hybrid combines the budget steps and model curves. Steps isolates the frontier. Dots includes other priced models. Original adds sensitivity ranges and models without prices.</p>
+        <p>Color identifies the model lab. Point shapes distinguish models within a lab. Select a model to trace its curve. Hybrid shows the frontier and reference models. Original adds uncertainty ranges and models without prices. The steps always include all labs, even when you filter the points.</p>
         <p>The Opus switch compares two cost estimates. Meter uses the measured allowance. Priors uses a different mix of input and output tokens.</p>
         <p id="freshness" class="muted"></p>
         <p id="gaps" class="muted"></p>
@@ -129,7 +159,8 @@
           <a href="https://openai.com/chatgpt/pricing/" target="_blank" rel="noopener noreferrer">OpenAI plans</a>
           <a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Anthropic plans</a>
           <a href="https://antigravity.google/blog/changes-to-antigravity-plans/" target="_blank" rel="noopener noreferrer">Google tier ratios</a>
-          <a href="https://x.com/PawelHuryn/status/2123360116724404479" target="_blank" rel="noopener noreferrer">Gemini measurement</a>
+          <a href="https://x.com/PawelHuryn" target="_blank" rel="noopener noreferrer">@PawelHuryn · usage studies</a>
+          <a href="https://x.com/AdamHoltererer" target="_blank" rel="noopener noreferrer">@AdamHoltererer · AI pricing</a>
           <a href="https://github.com/phuryn/experiments/tree/main/subscription-multipliers/04-muse-code" target="_blank" rel="noopener noreferrer">Muse experiment</a>
         </p>
       </details>

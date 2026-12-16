@@ -16,7 +16,7 @@
   let core = [];
   let routeRefs = {};
   let publicPlanModels = new Set();
-  let stablePalette = new Map();
+  let resets;
   let drawnWidth = 0;
   const lens = frontierLens(svg,()=>draw(),new URLSearchParams(location.search));
   const fitCache = new Map();
@@ -43,7 +43,7 @@
     'price unknown'
   );
   const seriesKey = d => d.family + '#' + d.route;
-  const color = d => stablePalette.get(seriesKey(d)) || 'var(--foreground)';
+  const color = d => lens.labColor(d.lab);
   const isCore = r => core.includes(r.family) && (!routeRefs[r.family] || routeRefs[r.family].includes(r.route));
 
   function el(tag, attrs = {}, text, parent = svg) {
@@ -64,28 +64,6 @@
     }
     box.hidden = false;
     box.textContent = msg;
-  }
-
-  function rebuildPalette() {
-    const peak = new Map();
-    const add = r => {
-      const k = seriesKey(r);
-      peak.set(k, Math.max(peak.get(k) || -1, r.score || 0));
-    };
-    (data.rows || []).filter(r => r.effective > 0).forEach(add);
-    Object.values(data.subscription_estimates?.openai || {}).flat().forEach(add);
-    Object.values(data.subscription_estimates?.anthropic || {}).flat().forEach(add);
-    Object.values(data.subscription_estimates?.google || {}).flat().forEach(add);
-    Object.values(data.subscription_estimates?.muse || {}).flat().forEach(add);
-    (data.rows || []).filter(r => !(r.effective > 0)).forEach(r => {
-      const k = r.family + '#unpriced';
-      peak.set(k, Math.max(peak.get(k) || -1, r.score || 0));
-    });
-    const keys = [...peak.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k);
-    stablePalette = new Map();
-    keys.forEach((k, i) => {
-      stablePalette.set(k, lens.seriesColor(k, i));
-    });
   }
 
   function currentPresetId() {
@@ -110,6 +88,7 @@
     }
     if (active) params.set('focus', active);
     lens.write(params);
+    resets.write(params);
     const qs = params.toString();
     lastChartQuery=qs?'?'+qs:'';
     const url = location.pathname + lastChartQuery + location.hash;
@@ -200,7 +179,7 @@
   }
 
   function nearFamilies(all) {
-    const line = frontier(all);
+    const line = frontier(priced(false));
     return new Set(all.filter(r => line.some(s => s.family === r.family) || r.score >= Math.max(...all.filter(s => s.c <= r.c).map(s => s.score)) - 5).map(r => r.family));
   }
 
@@ -227,7 +206,7 @@
     const families = nearFamilies(all);
     const peers = peerFamilies(active);
     const references = core.map(f => best(all.filter(r => r.family === f && isCore(r)))).filter(Boolean);
-    const line = frontier(all);
+    const line = frontier(priced(false));
     const top = Math.max(...all.map(r => r.score));
     const bar = Math.floor((top - 10) / 5) * 5;
     const pricedRows = dedup([...all.filter(r => families.has(r.family) || isCore(r) || peers.has(r.family) || /^(gemini|muse)-/.test(r.family)), ...references]);
@@ -281,7 +260,7 @@
     const options=raw.filter(lens.includes);
     if(active && !options.some(r=>seriesKey(r)===active) &&
        !(lens.mode==='classic' && data.rows.some(r=>r.family+'#unpriced'===active && lens.includes(r))))active=null;
-    if(lens.paint({all:options,frontier,order,active,focus:focusSeries,personal:false,archive:{snapshot:activeSnapshotId,preset:currentPresetId()},
+    if(lens.paint({all:options,market:raw,frontier,order,active,focus:focusSeries,personal:false,archive:{snapshot:activeSnapshotId,preset:currentPresetId()},
       unknown:pickSet().keptUnpriced.map(k=>k.rows[0].full_name||k.fam),
       context:()=>{document.querySelector('#selection').textContent='';planTable();syncUrl(false);}}))return;
 
@@ -302,11 +281,12 @@
     const hasUnknown = unknownKeys.length > 0;
     const laneW = hasUnknown ? (W < 500 ? 84 : 96) : 0;
     const plotRight = W - 14 - laneW;
-    const costed = set.rows.filter(r => r.c > 0);
+    const domain = set.rows.concat(set.line);
+    const costed = domain.filter(r => r.c > 0);
     const xmin = Math.min(...costed.map(r => r.cLow || r.c)) * 0.62;
     const xmax = Math.max(...costed.map(r => r.cHigh || r.c)) * 1.65;
-    const ymin = Math.max(0, Math.floor((Math.min(...set.rows.map(r => r.score)) - 5) / 5) * 5);
-    const ymax = Math.ceil((Math.max(...set.rows.map(r => r.score)) + 5) / 5) * 5;
+    const ymin = Math.max(0, Math.floor((Math.min(...domain.map(r => r.score)) - 5) / 5) * 5);
+    const ymax = Math.ceil((Math.max(...domain.map(r => r.score)) + 5) / 5) * 5;
     const x = c => 46 + (plotRight - 56) * (Math.log(c) - Math.log(xmin)) / (Math.log(xmax) - Math.log(xmin));
     const y = q => H - 62 - (q - ymin) * (H - 110) / (ymax - ymin);
 
@@ -336,8 +316,7 @@
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(r);
     }
-    const families = [...new Set(set.rows.map(r => r.family))].sort();
-    const patterns = ['', '8 3', '2 3', '10 3 2 3'];
+
     const curveSegs = [];
     for (const [key, rows] of groups) {
       const sorted = rows.filter(r => r.effort !== 'default' || rows.length === 1).sort((a, b) => order.indexOf(a.effort) - order.indexOf(b.effort));
@@ -351,7 +330,6 @@
         stroke: color(sorted[0]),
         'stroke-width': 2.5,
         'stroke-opacity': 0.82,
-        'stroke-dasharray': patterns[families.indexOf(sorted[0].family) % patterns.length],
         'stroke-linejoin': 'round',
       });
       line.dataset.series = key;
@@ -370,15 +348,12 @@
       w.dataset.series = key;
     }
 
-    el('polyline', {
-      class: 'pareto-line',
-      points: set.line.map(r => `${pointX(r)},${y(r.score)}`).join(' '),
-      fill: 'none',
-      stroke: 'var(--foreground)',
-      'stroke-opacity': 0.78,
-      'stroke-dasharray': '6 4',
-      'stroke-width': 1.9,
-    });
+    if(set.line.length){
+      const d=set.line.map((r,i)=>i?'H'+x(r.c)+'V'+y(r.score):'M'+x(r.c)+' '+y(r.score)).join('')+'H'+plotRight;
+      const attrs={d,fill:'none','stroke-linejoin':'round','pointer-events':'none'};
+      el('path',{...attrs,stroke:'var(--surface)','stroke-width':5.6});
+      el('path',{...attrs,class:'pareto-line staircase',stroke:'var(--foreground)','stroke-width':3.2});
+    }
 
     const allPts = set.rows.map(d => ({ d, x: pointX(d), y: y(d.score), series: seriesKey(d), id: d.id }));
     const byId = new Map(allPts.map(p => [p.id, p]));
@@ -449,8 +424,7 @@
       g.dataset.anchor = String(isAnchor);
       el('circle', { class: 'selection-halo', cx: p.x, cy: p.y, r: 9, fill: 'none', stroke: 'var(--foreground)', 'stroke-width': 2.5 }, undefined, g);
       if (spots.has(p.d.id)) el('circle', { cx: p.x, cy: p.y, r: 9, fill: 'none', stroke: 'var(--foreground)', 'stroke-width': 1.6 }, undefined, g);
-      if (p.d.reference) el('path', { d: `M${p.x} ${p.y - 5}l5 5 -5 5 -5 -5Z`, fill: p.d.estimated ? 'var(--surface, #111716)' : c, stroke: c, 'stroke-width': p.d.estimated ? 1.7 : 0 }, undefined, g);
-      else el('circle', { cx: p.x, cy: p.y, r: 4.5, fill: p.d.estimated ? 'var(--surface, #111716)' : c, stroke: c, 'stroke-width': p.d.estimated ? 1.7 : 0 }, undefined, g);
+      lens.marker(g,p.d,p.x,p.y,5,{fill:p.d.estimated?'var(--surface)':c,stroke:c,'stroke-width':p.d.estimated?1.7:0});
       if (r) {
         if (isAnchor) {
           el('rect', { x: r.x, y: r.y + 2, width: 2.8, height: r.h - 4, rx: 1.4, fill: c }, undefined, g);
@@ -504,7 +478,7 @@
       leaderCurveCrossings: metrics.leaderCurveCrossings,
       maxLeaderLen: metrics.maxLeaderLen,
       outOfBounds,
-      series: groups.size,
+      series: groups.size,frontier:set.line.map(r=>r.id),
       connections: svg.querySelectorAll('.reasoning-line').length,
     };
 
@@ -557,7 +531,7 @@
 
     const links = document.querySelector('#releaseLinks');
     links.replaceChildren();
-    if (meta.tweet_url) {
+    if (meta.tweet_url && !/^https:\/\/x\.com\/(AdamHoltererer|PawelHuryn)\//i.test(meta.tweet_url)) {
       const a = document.createElement('a');
       a.href = meta.tweet_url;
       a.target = '_blank';
@@ -621,17 +595,19 @@
     }
     if(request!==requestNumber)return;
     activeSnapshotId = meta.id;
-    data = payload;
+    if(restore)resets.read(new URLSearchParams(location.search));
+    data = resets.apply(payload,meta.id===indexData.latest);
     core = (data.families || []).filter(f => f.standard).map(f => f.id);
     routeRefs = Object.fromEntries((data.families || []).filter(f => f.reference_routes).map(f => [f.id, f.reference_routes]));
     publicPlanModels = new Set(data.public_plan_models || []);
-    rebuildPalette();
+    lens.register(planOptions().flatMap(o=>o.all));
+    lens.register(data.families);
 
     const edition=document.querySelector('#editionDate');
     const date=new Date(meta.date+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
     edition.textContent=(meta.id===indexData.latest?'Data · ':'Archive · ')+date;
     document.querySelector('#benchmark').textContent = data.benchmark.replace(' Intelligence Index','');
-    document.querySelector('#freshness').textContent = `Snapshot captured: ${data.checked_at || meta.date} · benchmark snapshot: ${data.measurement_snapshot_at || meta.date} · quota evidence dated ${data.subscription_estimates?.evidence_date || '2026-11'}.`;
+    document.querySelector('#freshness').textContent = `${data.benchmark}. Snapshot captured: ${data.checked_at || meta.date} · benchmark snapshot: ${data.measurement_snapshot_at || meta.date} · quota evidence dated ${data.subscription_estimates?.evidence_date || '2026-11'}.`;
 
     if(restore)readQueryIntoState();
     renderReleaseBar(meta);
@@ -642,7 +618,12 @@
 
   async function boot() {
     try {
-      indexData = await fetchJson('./snapshots/index.json');
+      const [index,feed]=await Promise.all([fetchJson('./snapshots/index.json'),fetchJson('./resets.json').catch(()=>null)]);
+      indexData=index;
+      resets=resetHistory(feed,()=>{
+        data=resets.apply(snapshotCache.get(activeSnapshotId),activeSnapshotId===indexData.latest);
+        draw();
+      },lens.labColor);
     } catch (err) {
       showStatus('Could not load snapshot index: ' + err.message);
       return;
@@ -653,7 +634,7 @@
 
     // Restore the destination after the graph and plan rows have their final height.
     function openSection(){
-      const target=['#compare','#guide','#work','#pricing','#history','#frontier'].includes(location.hash)
+      const target=['#compare','#resets','#guide','#work','#pricing','#history','#frontier'].includes(location.hash)
         ? document.getElementById(location.hash.slice(1)) : null;
       if(!target)return;
       if(target.matches('details'))target.open=true;
