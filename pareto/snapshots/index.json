@@ -1,7 +1,19 @@
 {
-  "latest": "2026-12-11-usage-audit",
-  "updated_at": "2026-12-11T23:14:06.148782+00:00",
+  "latest": "2026-12-18-gemini-helium",
+  "updated_at": "2026-12-18T17:09:16.583597+00:00",
   "snapshots": [
+    {
+      "id": "2026-12-18-gemini-helium",
+      "date": "2026-12-18",
+      "title": "Gemini Helium",
+      "lab": "Google",
+      "summary": "Google DeepMind introduced Gemini Helium, a new frontier text and reasoning model.",
+      "tweet_url": null,
+      "tweet_author": null,
+      "source_url": "https://deepmind.google/blog/introducing-gemini-helium/",
+      "benchmark": "Artificial Analysis Intelligence Index v5.0.2",
+      "file": "2026-12-18-gemini-helium.json"
+    },
     {
       "id": "2026-12-11-usage-audit",
       "date": "2026-12-11",
