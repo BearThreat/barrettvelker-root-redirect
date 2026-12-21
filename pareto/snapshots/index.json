@@ -1,7 +1,19 @@
 {
-  "latest": "2026-12-18-gemini-helium",
-  "updated_at": "2026-12-18T17:09:16.583597+00:00",
+  "latest": "2026-12-21-claude-opus-5-6",
+  "updated_at": "2026-12-21T23:08:38.681320+00:00",
   "snapshots": [
+    {
+      "id": "2026-12-21-claude-opus-5-6",
+      "date": "2026-12-21",
+      "title": "Claude Opus 5.6",
+      "lab": "Anthropic",
+      "summary": "Claude Opus 5.6 and Sonnet 5.6 are here:",
+      "tweet_url": "https://x.com/AnthropicAI/status/2135097431272693850",
+      "tweet_author": "@AnthropicAI",
+      "source_url": "https://x.com/AnthropicAI/status/2135097431272693850",
+      "benchmark": "Artificial Analysis Intelligence Index v5.0.2",
+      "file": "2026-12-21-claude-opus-5-6.json"
+    },
     {
       "id": "2026-12-18-gemini-helium",
       "date": "2026-12-18",
