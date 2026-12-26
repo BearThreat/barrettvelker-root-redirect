@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-16T04:52:20.757Z",
+  "asOf": "2026-12-26T01:14:28.803Z",
   "providers": {
     "anthropic": [
       {
@@ -98,6 +98,12 @@
         "kind": "banked",
         "scope": "Pro, Max, Ultra + Team",
         "source": "https://x.com/ClaudeDevs/status/2120275296637321476"
+      },
+      {
+        "at": "2026-12-21T19:45:12.000Z",
+        "kind": "banked",
+        "scope": "Pro, Max, Ultra + Team",
+        "source": "https://x.com/ClaudeDevs/status/2135099285721289000"
       }
     ],
     "google": [
@@ -670,6 +676,18 @@
         "kind": "reset",
         "scope": "all",
         "source": "https://x.com/thsottiaux/status/2131602423676641488"
+      },
+      {
+        "at": "2026-12-14T18:16:54.779Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2132540349994438860"
+      },
+      {
+        "at": "2026-12-19T22:21:11.938Z",
+        "kind": "reset",
+        "scope": "all",
+        "source": "https://x.com/thsottiaux/status/2134413765903069224"
       }
     ]
   }
